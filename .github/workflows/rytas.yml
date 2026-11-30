@@ -1,0 +1,20 @@
+name: Rytinis elfo laiškas
+
+on:
+  schedule:
+    - cron: '50 4 * * *'   # 4:50 UTC = 6:50 Lietuvoje (GitHub dažnai vėluoja keliolika minučių)
+  workflow_dispatch:        # mygtukas „Run workflow“ bandymui
+
+jobs:
+  siusti:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install web-push@3
+      - run: node siusti.mjs
+        env:
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          SUBSCRIPTION: ${{ secrets.SUBSCRIPTION }}

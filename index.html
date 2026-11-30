@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Elfo laiškai</title>
+<meta name="theme-color" content="#f3d483">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="ikona-192.png">
+<link rel="apple-touch-icon" href="ikona-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+  :root { --raud:#a3162a; --zal:#2f5d34; --pop:#fbf4e4; --fon:#f3d483; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; min-height:100%; }
+  body {
+    font-family:'Nunito',system-ui,sans-serif; color:#3b2a1a; background:var(--fon);
+    background-image:radial-gradient(circle at 50% 0%, #f8e3a6 0%, var(--fon) 60%);
+    display:flex; flex-direction:column; align-items:center;
+    padding:max(20px,env(safe-area-inset-top)) 16px 32px; text-align:center;
+  }
+  header { margin-top:8px; }
+  .liko { font-size:1.05rem; font-weight:700; letter-spacing:.02em; }
+  .skaicius { font-family:'Great Vibes',cursive; color:var(--raud); font-size:6.5rem; line-height:.9; margin:4px 0 0; }
+  .dienos { font-family:'Great Vibes',cursive; color:var(--raud); font-size:2.4rem; line-height:1; }
+  main { width:100%; max-width:520px; margin-top:18px; }
+  .vokas { position:relative; border:0; padding:0; background:none; cursor:pointer; width:100%;
+    animation:supasi 3s ease-in-out infinite; transition:transform .6s, opacity .6s; }
+  .vokas img { width:100%; display:block; border-radius:18px; box-shadow:0 14px 30px rgba(90,60,10,.25); }
+  .vokas.atidaro { transform:scale(1.15) rotate(-4deg); opacity:0; animation:none; }
+  @keyframes supasi { 0%,100% { transform:rotate(-1.5deg); } 50% { transform:rotate(1.5deg) translateY(-6px); } }
+  .patarimas { margin-top:14px; font-size:1.15rem; font-weight:800; color:var(--zal); }
+  .zvaigzde { display:inline-block; animation:mirksi 1.6s infinite; }
+  @keyframes mirksi { 50% { opacity:.3; } }
+  video { width:100%; border-radius:18px; background:#000; box-shadow:0 14px 30px rgba(90,60,10,.25); display:block; }
+  .zinute { background:var(--pop); border-radius:18px; padding:26px 18px; font-size:1.15rem; font-weight:700;
+    box-shadow:0 10px 24px rgba(90,60,10,.18); }
+  .mygtukas { font:inherit; font-weight:800; font-size:1rem; border:0; border-radius:999px; padding:12px 22px;
+    background:var(--raud); color:#fff; cursor:pointer; margin:14px 6px 0; }
+  .mygtukas.antras { background:var(--zal); }
+  .archyvas { margin-top:28px; }
+  .archyvas h2 { font-family:'Great Vibes',cursive; font-weight:400; color:var(--zal); font-size:2rem; margin:0 0 8px; }
+  .dienu-sarasas { display:flex; flex-wrap:wrap; gap:10px; justify-content:center; }
+  .dienu-sarasas button { width:48px; height:48px; border-radius:50%; border:2px solid var(--raud); background:var(--pop);
+    color:var(--raud); font:800 1.1rem 'Nunito',sans-serif; cursor:pointer; }
+  .dienu-sarasas button.dabar { background:var(--raud); color:#fff; }
+  .nustatymai { margin-top:30px; background:var(--pop); border-radius:16px; padding:16px; text-align:left; font-size:.95rem; }
+  .nustatymai textarea { width:100%; height:110px; font:12px monospace; margin-top:8px; }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+  <header>
+    <div class="liko" id="liko-tekstas">Iki Kalėdų liko</div>
+    <div class="skaicius" id="skaicius">24</div>
+    <div class="dienos" id="dienos">dienos</div>
+  </header>
+
+  <main>
+    <button class="vokas" id="vokas" aria-label="Atidaryti laišką" hidden>
+      <img src="vokas.jpg" alt="Laiškas Emilijai ir Majui">
+    </button>
+    <div class="patarimas" id="patarimas" hidden><span class="zvaigzde">✨</span> Paliesk laišką <span class="zvaigzde">✨</span></div>
+
+    <div id="grotuvas" hidden>
+      <video id="video" controls playsinline preload="metadata"></video>
+      <button class="mygtukas" id="dar-karta">Žiūrėti dar kartą</button>
+    </div>
+
+    <div class="zinute" id="zinute" hidden></div>
+
+    <section class="archyvas" id="archyvas" hidden>
+      <h2>Ankstesni laiškai</h2>
+      <div class="dienu-sarasas" id="dienu-sarasas"></div>
+    </section>
+
+    <button class="mygtukas antras" id="ijungti" hidden>🔔 Įjungti rytinius laiškus</button>
+
+    <section class="nustatymai" id="nustatymai" hidden>
+      <b>Telefono adresas pranešimams</b><br>
+      Nusiųsk šį tekstą sau ir įklijuok į GitHub kaip <code>SUBSCRIPTION</code>.
+      <textarea id="adresas" readonly></textarea>
+      <button class="mygtukas" id="siusti-sau">Siųsti sau</button>
+      <button class="mygtukas antras" id="kopijuoti">Kopijuoti</button>
+      <button class="mygtukas antras" id="baigta">Baigta</button>
+    </section>
+  </main>
+
+<script>
+// Viešas VAPID raktas (slaptasis laikomas tik GitHub Secrets)
+const VAPID_PUBLIC = 'BMux_0VQKcDSxlwQ8TzLsGnlSAxRxxsm1yoFkDF0P7tkYWZDAuE_jAT59NwyMA1DaUhm4Ue8-YXaztDAKYG5JRs';
+
+const $ = id => document.getElementById(id);
+const params = new URLSearchParams(location.search);
+
+// Šiandienos advento diena: ?diena=N bandymui, kitaip tikra data
+function adventoDiena() {
+  if (params.has('diena')) return Math.max(1, Math.min(31, parseInt(params.get('diena'), 10) || 1));
+  const d = new Date();
+  if (d.getMonth() !== 11) return 0;           // ne gruodis
+  return d.getDate();
+}
+function dienuZodis(n) {
+  const p = n % 10, a = n % 100;
+  if (p === 1 && a !== 11) return 'diena';
+  if (p >= 2 && p <= 9 && (a < 11 || a > 19)) return 'dienos';
+  return 'dienų';
+}
+const dd = n => String(n).padStart(2, '0');
+
+// Video ieškomas šalia index.html, o jei nėra – aplanke video/
+async function rastiVideo(n) {
+  for (const kelias of [`diena-${dd(n)}.mp4`, `video/diena-${dd(n)}.mp4`]) {
+    try { const r = await fetch(kelias, { method: 'HEAD', cache: 'no-store' }); if (r.ok) return kelias; } catch (e) {}
+  }
+  return null;
+}
+
+function rodyti(id, ar) { $(id).hidden = !ar; }
+
+async function rodytiDiena(n, siandien) {
+  rodyti('grotuvas', false); rodyti('zinute', false);
+  const kelias = await rastiVideo(n);
+  if (!kelias) {
+    $('zinute').textContent = siandien
+      ? 'Elfas dar rašo šiandienos laišką ✍️ Užsuk šiek tiek vėliau!'
+      : 'Šio laiško elfas dar neatnešė.';
+    rodyti('vokas', false); rodyti('patarimas', false); rodyti('zinute', true);
+    return;
+  }
+  $('video').src = kelias;
+  if (siandien) {
+    // Vokas: vaikas paliečia, tada video groja su garsu
+    const vokas = $('vokas');
+    vokas.classList.remove('atidaro'); rodyti('vokas', true); rodyti('patarimas', true);
+    vokas.onclick = () => {
+      vokas.classList.add('atidaro'); rodyti('patarimas', false);
+      setTimeout(() => { rodyti('vokas', false); rodyti('grotuvas', true); $('video').play().catch(() => {}); }, 550);
+    };
+  } else {
+    rodyti('vokas', false); rodyti('patarimas', false); rodyti('grotuvas', true);
+    $('video').play().catch(() => {});
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+}
+
+async function archyvas(iki, dabartine) {
+  const sarasas = $('dienu-sarasas'); sarasas.innerHTML = '';
+  for (let n = 1; n <= iki; n++) {
+    const b = document.createElement('button');
+    b.textContent = n; if (n === dabartine) b.className = 'dabar';
+    b.onclick = () => { [...sarasas.children].forEach(x => x.className = ''); b.className = 'dabar'; rodytiDiena(n, false); };
+    sarasas.appendChild(b);
+  }
+  rodyti('archyvas', iki > 1);
+}
+
+// Ikonos burbuliukas (veikia tik ten, kur palaikoma; Android rodo tašką iš pranešimo)
+function burbuliukas(n) {
+  if (!('setAppBadge' in navigator)) return;
+  (n > 0 ? navigator.setAppBadge(n) : navigator.clearAppBadge()).catch(() => {});
+}
+
+async function pradzia() {
+  const d = adventoDiena();
+  if (d === 0 || d > 24) {
+    const pries = new Date().getMonth() !== 11;
+    $('liko-tekstas').textContent = pries ? 'Elfo laiškai prasidės' : '';
+    $('skaicius').textContent = pries ? '1' : '🎄';
+    $('dienos').textContent = pries ? 'gruodžio' : 'Linksmų Kalėdų!';
+    if (!pries) { await archyvas(24, 0); }
+    return;
+  }
+  const liko = 25 - d;                       // gruodžio 1 d. – 24
+  $('skaicius').textContent = liko;
+  $('dienos').textContent = dienuZodis(liko);
+  burbuliukas(liko - 1);                     // atidarius lieka vienu mažiau, bet ne mažiau nei 0
+  await rodytiDiena(d, true);
+  await archyvas(d, d);
+}
+
+$('dar-karta').onclick = () => { const v = $('video'); v.currentTime = 0; v.play(); };
+
+// ---------- Pranešimai ----------
+function b64ToBytes(s) {
+  const p = '='.repeat((4 - s.length % 4) % 4);
+  const raw = atob((s + p).replace(/-/g, '+').replace(/_/g, '/'));
+  return Uint8Array.from(raw, c => c.charCodeAt(0));
+}
+async function prenumeruoti() {
+  const reg = await navigator.serviceWorker.ready;
+  let sub = await reg.pushManager.getSubscription();
+  if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(VAPID_PUBLIC) });
+  $('adresas').value = JSON.stringify(sub);
+  rodyti('nustatymai', true); rodyti('ijungti', false);
+}
+async function pranesimuMygtukas() {
+  if (!('serviceWorker' in navigator) || !('PushManager' in window)) return;
+  const busena = Notification.permission;
+  if (busena === 'granted') {
+    if (params.has('nustatymai') || !localStorage.getItem('adresas-issiustas')) prenumeruoti();
+    return;
+  }
+  if (busena === 'denied') return;
+  rodyti('ijungti', true);
+}
+$('ijungti').onclick = async () => {
+  const r = await Notification.requestPermission();
+  if (r === 'granted') prenumeruoti(); else rodyti('ijungti', false);
+};
+$('kopijuoti').onclick = async () => {
+  try { await navigator.clipboard.writeText($('adresas').value); $('kopijuoti').textContent = 'Nukopijuota ✓'; }
+  catch (e) { $('adresas').select(); document.execCommand('copy'); $('kopijuoti').textContent = 'Nukopijuota ✓'; }
+};
+$('siusti-sau').onclick = () => {
+  if (navigator.share) navigator.share({ title: 'SUBSCRIPTION', text: $('adresas').value }).catch(() => {});
+  else $('kopijuoti').click();
+};
+$('baigta').onclick = () => { localStorage.setItem('adresas-issiustas', '1'); rodyti('nustatymai', false); };
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').then(pranesimuMygtukas).catch(() => {});
+}
+pradzia();
+</script>
+</body>
+</html>
