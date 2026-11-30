@@ -2,7 +2,7 @@ name: Rytinis elfo laiškas
 
 on:
   schedule:
-    - cron: '50 4 * * *'   # 4:50 UTC = 6:50 Lietuvoje (GitHub dažnai vėluoja keliolika minučių)
+    - cron: '30 4 * * *'   # 4:30 UTC = 6:30 Lietuvoje (GitHub kartais vėluoja kelias ar keliolika minučių)
   workflow_dispatch:        # mygtukas „Run workflow“ bandymui
 
 jobs:
