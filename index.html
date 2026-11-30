@@ -197,10 +197,15 @@ async function prenumeruoti() {
   rodyti('nustatymai', true); rodyti('ijungti', false);
 }
 async function pranesimuMygtukas() {
+  if (!('Notification' in window)) return;
   if (!('serviceWorker' in navigator) || !('PushManager' in window)) return;
   const busena = Notification.permission;
   if (busena === 'granted') {
-    if (params.has('nustatymai') || !localStorage.getItem('adresas-issiustas')) prenumeruoti();
+    // Jei telefono adresas pasikeitė ar dingo, vėl parodomas langelis su nauju adresu
+    const reg = await navigator.serviceWorker.ready;
+    const sub = await reg.pushManager.getSubscription();
+    const issiustas = localStorage.getItem('adresas-issiustas');
+    if (params.has('nustatymai') || !sub || issiustas !== sub.endpoint) prenumeruoti();
     return;
   }
   if (busena === 'denied') return;
@@ -218,7 +223,13 @@ $('siusti-sau').onclick = () => {
   if (navigator.share) navigator.share({ title: 'SUBSCRIPTION', text: $('adresas').value }).catch(() => {});
   else $('kopijuoti').click();
 };
-$('baigta').onclick = () => { localStorage.setItem('adresas-issiustas', '1'); rodyti('nustatymai', false); };
+$('baigta').onclick = () => {
+  try { localStorage.setItem('adresas-issiustas', JSON.parse($('adresas').value).endpoint); } catch (e) {}
+  rodyti('nustatymai', false);
+};
+// Slaptas kelias į nustatymus: 5 kartus paliesti skaičių
+let lietimai = 0;
+$('skaicius').onclick = () => { if (++lietimai >= 5) { lietimai = 0; prenumeruoti(); } setTimeout(() => lietimai = 0, 3000); };
 
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js').then(pranesimuMygtukas).catch(() => {});
