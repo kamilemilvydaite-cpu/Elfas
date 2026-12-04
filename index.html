@@ -34,12 +34,17 @@
   .patarimas { margin-top:14px; font-size:1.15rem; font-weight:800; color:var(--zal); }
   .zvaigzde { display:inline-block; animation:mirksi 1.6s infinite; }
   @keyframes mirksi { 50% { opacity:.3; } }
-  video { width:100%; border-radius:18px; background:#000; box-shadow:0 14px 30px rgba(90,60,10,.25); display:block; }
+  video { width:auto; max-width:100%; max-height:62vh; margin:0 auto; border-radius:18px; background:#000; box-shadow:0 14px 30px rgba(90,60,10,.25); display:block; }
   .zinute { background:var(--pop); border-radius:18px; padding:26px 18px; font-size:1.15rem; font-weight:700;
     box-shadow:0 10px 24px rgba(90,60,10,.18); }
   .mygtukas { font:inherit; font-weight:800; font-size:1rem; border:0; border-radius:999px; padding:12px 22px;
     background:var(--raud); color:#fff; cursor:pointer; margin:14px 6px 0; }
   .mygtukas.antras { background:var(--zal); }
+  .mygtukas.didelis { display:block; width:100%; margin:16px 0 4px; font-size:1.3rem; padding:16px 22px;
+    background:var(--zal); box-shadow:0 6px 0 #1f3f23; animation:pulsuoja 1.8s ease-in-out infinite; }
+  @keyframes pulsuoja { 50% { transform:scale(1.04); } }
+  .zvaigzdute { position:fixed; top:-40px; z-index:50; pointer-events:none; animation:krenta 2.6s ease-in forwards; }
+  @keyframes krenta { to { transform:translateY(110vh) rotate(360deg); opacity:.2; } }
   .archyvas { margin-top:28px; }
   .archyvas h2 { font-family:'Great Vibes',cursive; font-weight:400; color:var(--zal); font-size:2rem; margin:0 0 8px; }
   .dienu-sarasas { display:flex; flex-wrap:wrap; gap:10px; justify-content:center; }
@@ -66,7 +71,9 @@
 
     <div id="grotuvas" hidden>
       <video id="video" controls playsinline preload="metadata"></video>
+      <button class="mygtukas didelis" id="atlikome" hidden>✅ Atlikome užduotį!</button>
       <button class="mygtukas" id="dar-karta">Žiūrėti dar kartą</button>
+      <button class="mygtukas antras" id="atgal-uzduotis" hidden>Užduotis</button>
     </div>
 
     <div class="zinute" id="zinute" hidden></div>
@@ -111,8 +118,8 @@ function dienuZodis(n) {
 const dd = n => String(n).padStart(2, '0');
 
 // Video ieškomas šalia index.html, o jei nėra – aplanke video/
-async function rastiVideo(n) {
-  for (const kelias of [`diena-${dd(n)}.mp4`, `video/diena-${dd(n)}.mp4`]) {
+async function rastiVideo(n, priedas = '') {
+  for (const kelias of [`diena-${dd(n)}${priedas}.mp4`, `video/diena-${dd(n)}${priedas}.mp4`]) {
     try { const r = await fetch(kelias, { method: 'HEAD', cache: 'no-store' }); if (r.ok) return kelias; } catch (e) {}
   }
   return null;
@@ -120,9 +127,30 @@ async function rastiVideo(n) {
 
 function rodyti(id, ar) { $(id).hidden = !ar; }
 
+// Užduoties dalis: jei yra diena-NN-atlikta.mp4, po video rodomas mygtukas
+let uzduotiesVideo = null, atliktaVideo = null;
+function uzduotiesMygtukai(rodomasAtlikta) {
+  rodyti('atlikome', !!atliktaVideo && !rodomasAtlikta);
+  rodyti('atgal-uzduotis', !!atliktaVideo && rodomasAtlikta);
+}
+function zvaigzdes() {
+  for (let i = 0; i < 28; i++) {
+    const s = document.createElement('span');
+    s.className = 'zvaigzdute'; s.textContent = ['⭐', '✨', '🎉', '🌟'][i % 4];
+    s.style.left = Math.random() * 100 + 'vw';
+    s.style.animationDelay = Math.random() * 0.6 + 's';
+    s.style.fontSize = 18 + Math.random() * 22 + 'px';
+    document.body.appendChild(s);
+    setTimeout(() => s.remove(), 3200);
+  }
+}
+
 async function rodytiDiena(n, siandien) {
   rodyti('grotuvas', false); rodyti('zinute', false);
   const kelias = await rastiVideo(n);
+  uzduotiesVideo = kelias;
+  atliktaVideo = kelias ? await rastiVideo(n, '-atlikta') : null;
+  uzduotiesMygtukai(false);
   if (!kelias) {
     $('zinute').textContent = siandien
       ? 'Elfas dar rašo šiandienos laišką ✍️ Užsuk šiek tiek vėliau!'
@@ -182,6 +210,16 @@ async function pradzia() {
 }
 
 $('dar-karta').onclick = () => { const v = $('video'); v.currentTime = 0; v.play(); };
+$('atlikome').onclick = () => {
+  zvaigzdes();
+  const v = $('video'); v.src = atliktaVideo; v.play().catch(() => {});
+  uzduotiesMygtukai(true);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+};
+$('atgal-uzduotis').onclick = () => {
+  const v = $('video'); v.src = uzduotiesVideo; v.play().catch(() => {});
+  uzduotiesMygtukai(false);
+};
 
 // ---------- Pranešimai ----------
 function b64ToBytes(s) {
