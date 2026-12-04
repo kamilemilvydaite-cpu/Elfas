@@ -43,6 +43,21 @@
   .mygtukas.didelis { display:block; width:100%; margin:16px 0 4px; font-size:1.3rem; padding:16px 22px;
     background:var(--zal); box-shadow:0 6px 0 #1f3f23; animation:pulsuoja 1.8s ease-in-out infinite; }
   @keyframes pulsuoja { 50% { transform:scale(1.04); } }
+  #delione { margin-top:18px; }
+  .delione-antraste { font-family:'Great Vibes',cursive; font-weight:400; color:var(--raud); font-size:2.3rem; margin:0 0 10px; }
+  .delione { display:grid; grid-template-columns:repeat(2,1fr); grid-template-rows:repeat(3,1fr); gap:5px;
+    width:100%; max-width:420px; margin:0 auto; aspect-ratio:900/983; touch-action:none; user-select:none;
+    padding:5px; background:var(--pop); border-radius:14px; box-shadow:0 10px 24px rgba(90,60,10,.18);
+    transition:gap .4s, padding .4s; }
+  .gabalas { background-image:var(--vaizdas); background-size:200% 300%; border-radius:8px; cursor:grab;
+    box-shadow:0 2px 6px rgba(0,0,0,.25); transition:box-shadow .15s; touch-action:none; }
+  .gabalas.pasirinktas { outline:4px solid var(--raud); outline-offset:-4px; }
+  .gabalas.tempiamas { position:relative; z-index:5; box-shadow:0 12px 24px rgba(0,0,0,.35); cursor:grabbing; }
+  .delione.sudeta { gap:0; padding:0; overflow:hidden; }
+  .delione.sudeta .gabalas { border-radius:0; box-shadow:none; }
+  .staigmena { margin-top:18px; background:var(--raud); color:#fff; border-radius:18px; padding:20px 14px;
+    font-size:1.6rem; font-weight:800; box-shadow:0 10px 24px rgba(120,20,30,.3); animation:soka .9s ease-in-out infinite; }
+  @keyframes soka { 50% { transform:translateY(-6px) scale(1.03); } }
   .zvaigzdute { position:fixed; top:-40px; z-index:50; pointer-events:none; animation:krenta 2.6s ease-in forwards; }
   @keyframes krenta { to { transform:translateY(110vh) rotate(360deg); opacity:.2; } }
   .archyvas { margin-top:28px; }
@@ -74,6 +89,12 @@
       <button class="mygtukas didelis" id="atlikome" hidden>✅ Atlikome užduotį!</button>
       <button class="mygtukas" id="dar-karta">Žiūrėti dar kartą</button>
       <button class="mygtukas antras" id="atgal-uzduotis" hidden>Užduotis</button>
+    </div>
+
+    <div id="delione" hidden>
+      <h2 class="delione-antraste" id="delione-antraste">Sudėliok dėlionę! 🧩</h2>
+      <div class="delione" id="delione-laukas"></div>
+      <div class="staigmena" id="staigmena" hidden>🎁 Eikit pasiimti staigmenos! 🎁</div>
     </div>
 
     <div class="zinute" id="zinute" hidden></div>
@@ -128,10 +149,77 @@ async function rastiVideo(n, priedas = '') {
 function rodyti(id, ar) { $(id).hidden = !ar; }
 
 // Užduoties dalis: jei yra diena-NN-atlikta.mp4, po video rodomas mygtukas
-let uzduotiesVideo = null, atliktaVideo = null;
+// Jei yra diena-NN-delione.jpg, paspaudus mygtuką atsiranda 6 detalių dėlionė
+let uzduotiesVideo = null, atliktaVideo = null, delionesVaizdas = null;
 function uzduotiesMygtukai(rodomasAtlikta) {
-  rodyti('atlikome', !!atliktaVideo && !rodomasAtlikta);
-  rodyti('atgal-uzduotis', !!atliktaVideo && rodomasAtlikta);
+  const yraPriedas = !!(atliktaVideo || delionesVaizdas);
+  rodyti('atlikome', yraPriedas && !rodomasAtlikta);
+  rodyti('atgal-uzduotis', yraPriedas && rodomasAtlikta);
+  if (!rodomasAtlikta) rodyti('delione', false);
+}
+async function rastiFaila(kelias) {
+  try { const r = await fetch(kelias, { method: 'HEAD', cache: 'no-store' }); return r.ok ? kelias : null; } catch (e) { return null; }
+}
+
+// ---------- Dėlionė (2 stulpeliai × 3 eilės) ----------
+const STULP = 2, EIL = 3;
+let tvarka = [], pasirinktas = null, sudeta = false;
+function delionePradeti(vaizdas) {
+  const n = STULP * EIL;
+  do { tvarka = [...Array(n).keys()].sort(() => Math.random() - 0.5); } while (tvarka.every((p, i) => p === i));
+  sudeta = false; pasirinktas = null;
+  const laukas = $('delione-laukas');
+  laukas.className = 'delione'; laukas.innerHTML = '';
+  laukas.style.setProperty('--vaizdas', `url("${vaizdas}")`);
+  for (let i = 0; i < n; i++) {
+    const g = document.createElement('div');
+    g.className = 'gabalas'; g.dataset.vieta = i;
+    g.addEventListener('pointerdown', tempimoPradzia);
+    laukas.appendChild(g);
+  }
+  rodyti('staigmena', false); rodyti('delione-antraste', true);
+  delionePiesti();
+}
+function delionePiesti() {
+  [...$('delione-laukas').children].forEach((g, i) => {
+    const p = tvarka[i], c = p % STULP, r = Math.floor(p / STULP);
+    g.style.backgroundPosition = `${c * 100 / (STULP - 1)}% ${r * 100 / (EIL - 1)}%`;
+    g.classList.toggle('pasirinktas', pasirinktas === i);
+  });
+}
+function sukeisti(a, b) {
+  [tvarka[a], tvarka[b]] = [tvarka[b], tvarka[a]];
+  pasirinktas = null; delionePiesti();
+  if (tvarka.every((p, i) => p === i)) {
+    sudeta = true;
+    $('delione-laukas').classList.add('sudeta');
+    rodyti('delione-antraste', false);
+    setTimeout(() => { rodyti('staigmena', true); zvaigzdes(); $('staigmena').scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 400);
+  }
+}
+function tempimoPradzia(e) {
+  if (sudeta) return;
+  const g = e.currentTarget, vieta = +g.dataset.vieta;
+  const x0 = e.clientX, y0 = e.clientY; let judejo = false;
+  g.setPointerCapture(e.pointerId); g.classList.add('tempiamas');
+  const judeti = ev => {
+    const dx = ev.clientX - x0, dy = ev.clientY - y0;
+    if (Math.abs(dx) + Math.abs(dy) > 8) judejo = true;
+    g.style.transform = `translate(${dx}px, ${dy}px) scale(1.05)`;
+  };
+  const baigti = ev => {
+    g.removeEventListener('pointermove', judeti); g.removeEventListener('pointerup', baigti); g.removeEventListener('pointercancel', baigti);
+    g.classList.remove('tempiamas'); g.style.transform = '';
+    if (judejo) {
+      g.style.visibility = 'hidden';
+      const po = document.elementFromPoint(ev.clientX, ev.clientY);
+      g.style.visibility = '';
+      if (po && po.classList.contains('gabalas') && po !== g) sukeisti(vieta, +po.dataset.vieta);
+    } else if (pasirinktas === null) { pasirinktas = vieta; delionePiesti(); }
+    else if (pasirinktas === vieta) { pasirinktas = null; delionePiesti(); }
+    else sukeisti(pasirinktas, vieta);
+  };
+  g.addEventListener('pointermove', judeti); g.addEventListener('pointerup', baigti); g.addEventListener('pointercancel', baigti);
 }
 function zvaigzdes() {
   for (let i = 0; i < 28; i++) {
@@ -150,6 +238,7 @@ async function rodytiDiena(n, siandien) {
   const kelias = await rastiVideo(n);
   uzduotiesVideo = kelias;
   atliktaVideo = kelias ? await rastiVideo(n, '-atlikta') : null;
+  delionesVaizdas = kelias ? await rastiFaila(`diena-${dd(n)}-delione.jpg`) : null;
   uzduotiesMygtukai(false);
   if (!kelias) {
     $('zinute').textContent = siandien
@@ -212,13 +301,22 @@ async function pradzia() {
 $('dar-karta').onclick = () => { const v = $('video'); v.currentTime = 0; v.play(); };
 $('atlikome').onclick = () => {
   zvaigzdes();
-  const v = $('video'); v.src = atliktaVideo; v.play().catch(() => {});
+  const v = $('video');
   uzduotiesMygtukai(true);
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (atliktaVideo) {
+    v.src = atliktaVideo; v.play().catch(() => {});
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  } else { v.pause(); rodyti('video', false); rodyti('dar-karta', false); }
+  if (delionesVaizdas) {
+    delionePradeti(delionesVaizdas); rodyti('delione', true);
+    if (!atliktaVideo) setTimeout(() => $('delione').scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+  }
 };
 $('atgal-uzduotis').onclick = () => {
-  const v = $('video'); v.src = uzduotiesVideo; v.play().catch(() => {});
+  const v = $('video'); rodyti('video', true); rodyti('dar-karta', true);
+  v.src = uzduotiesVideo; v.play().catch(() => {});
   uzduotiesMygtukai(false);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 };
 
 // ---------- Pranešimai ----------
