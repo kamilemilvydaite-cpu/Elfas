@@ -43,6 +43,23 @@
   .mygtukas.didelis { display:block; width:100%; margin:16px 0 4px; font-size:1.3rem; padding:16px 22px;
     background:var(--zal); box-shadow:0 6px 0 #1f3f23; animation:pulsuoja 1.8s ease-in-out infinite; }
   @keyframes pulsuoja { 50% { transform:scale(1.04); } }
+  .paieska { margin-top:18px; background:var(--pop); border-radius:18px; padding:22px 18px 24px;
+    box-shadow:0 10px 24px rgba(90,60,10,.18); }
+  .paieska.nauja { animation:atsiranda .45s ease-out; }
+  @keyframes atsiranda { from { opacity:0; transform:translateY(14px) scale(.97); } }
+  .paieska-varle { font-size:3rem; line-height:1; }
+  .paieska-ivadas { font-size:1.2rem; font-weight:800; color:var(--raud); margin:8px 0 4px; }
+  .paieska-zingsnis { font-size:.9rem; font-weight:700; color:var(--zal); margin-top:10px; text-transform:uppercase; letter-spacing:.06em; }
+  .paieska-uzuomina { font-size:1.35rem; font-weight:800; margin:8px 0 16px; line-height:1.35; }
+  .paieska label { display:block; font-weight:700; margin-bottom:8px; }
+  .paieska input { width:100%; font:800 1.3rem 'Nunito',sans-serif; text-align:center; padding:12px; border-radius:14px;
+    border:3px solid var(--zal); background:#fff; color:#3b2a1a; }
+  .paieska input:focus { outline:none; border-color:var(--raud); }
+  .paieska input.purto { animation:purto .4s; }
+  @keyframes purto { 20%,60% { transform:translateX(-8px); } 40%,80% { transform:translateX(8px); } }
+  .paieska-klaida { color:var(--raud); font-weight:800; margin:12px 0 0; }
+  .paieska-pabaiga { margin:6px 0 0; background:var(--raud); color:#fff; border-radius:16px; padding:18px 12px;
+    font-size:1.5rem; font-weight:800; animation:soka .9s ease-in-out infinite; }
   #delione { margin-top:18px; }
   .delione-antraste { font-family:'Great Vibes',cursive; font-weight:400; color:var(--raud); font-size:2.3rem; margin:0 0 10px; }
   .delione { display:grid; grid-template-columns:repeat(2,1fr); grid-template-rows:repeat(3,1fr); gap:5px;
@@ -91,6 +108,20 @@
       <button class="mygtukas antras" id="atgal-uzduotis" hidden>Užduotis</button>
     </div>
 
+    <div id="paieska" class="paieska" hidden>
+      <div class="paieska-varle">🐸</div>
+      <p class="paieska-ivadas" id="paieska-ivadas"></p>
+      <div class="paieska-zingsnis" id="paieska-zingsnis"></div>
+      <p class="paieska-uzuomina" id="paieska-uzuomina"></p>
+      <form id="paieska-forma" autocomplete="off">
+        <label for="paieska-laukas" id="paieska-klausimas"></label>
+        <input id="paieska-laukas" type="text" placeholder="Spalva…" enterkeyhint="done">
+        <button class="mygtukas" type="submit">Tikrinti</button>
+      </form>
+      <p class="paieska-klaida" id="paieska-klaida" hidden>Ne ta spalva… Pabandykite dar kartą! 🐸</p>
+      <p class="paieska-pabaiga" id="paieska-pabaiga" hidden>🎁 Ten jūsų laukia dovana! 🎁</p>
+    </div>
+
     <div id="delione" hidden>
       <h2 class="delione-antraste" id="delione-antraste">Sudėliok dėlionę! 🧩</h2>
       <div class="delione" id="delione-laukas"></div>
@@ -116,6 +147,7 @@
     </section>
   </main>
 
+<script src="dienos.js"></script>
 <script>
 // Viešas VAPID raktas (slaptasis laikomas tik GitHub Secrets)
 const VAPID_PUBLIC = 'BMux_0VQKcDSxlwQ8TzLsGnlSAxRxxsm1yoFkDF0P7tkYWZDAuE_jAT59NwyMA1DaUhm4Ue8-YXaztDAKYG5JRs';
@@ -150,13 +182,45 @@ function rodyti(id, ar) { $(id).hidden = !ar; }
 
 // Užduoties dalis: jei yra diena-NN-atlikta.mp4, po video rodomas mygtukas
 // Jei yra diena-NN-delione.jpg, paspaudus mygtuką atsiranda 6 detalių dėlionė
-let uzduotiesVideo = null, atliktaVideo = null, delionesVaizdas = null;
+let uzduotiesVideo = null, atliktaVideo = null, delionesVaizdas = null, dienosNust = {}, rodomaDiena = 0;
 function uzduotiesMygtukai(rodomasAtlikta) {
-  const yraPriedas = !!(atliktaVideo || delionesVaizdas);
+  const yraPriedas = !!(atliktaVideo || delionesVaizdas || dienosNust.paieska);
   rodyti('atlikome', yraPriedas && !rodomasAtlikta);
   rodyti('atgal-uzduotis', yraPriedas && rodomasAtlikta);
-  if (!rodomasAtlikta) rodyti('delione', false);
+  if (!rodomasAtlikta) { rodyti('delione', false); rodyti('paieska', false); }
 }
+
+// ---------- Paieškos žaidimas: užuomina → įrašyti spalvą → kita užuomina ----------
+const be_raidziu = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim();
+function paieskaRaktas() { return 'paieska-' + rodomaDiena; }
+function paieskaRodyti() {
+  const p = dienosNust.paieska, viso = p.zingsniai.length;
+  let z = 0; try { z = Math.min(+localStorage.getItem(paieskaRaktas()) || 0, viso - 1); } catch (e) {}
+  const zing = p.zingsniai[z];
+  $('paieska-ivadas').textContent = p.ivadas || ''; rodyti('paieska-ivadas', z === 0 && !!p.ivadas);
+  $('paieska-zingsnis').textContent = `Užuomina ${z + 1} iš ${viso}`;
+  $('paieska-uzuomina').textContent = zing.uzuomina;
+  $('paieska-klausimas').textContent = p.klausimas || 'Atsakymas:';
+  $('paieska-laukas').value = '';
+  rodyti('paieska-forma', !zing.pabaiga); rodyti('paieska-klaida', false); rodyti('paieska-pabaiga', !!zing.pabaiga);
+  $('paieska').classList.remove('nauja'); void $('paieska').offsetWidth; $('paieska').classList.add('nauja');
+  if (zing.pabaiga) zvaigzdes();
+}
+$('paieska-forma').onsubmit = e => {
+  e.preventDefault();
+  const p = dienosNust.paieska;
+  let z = 0; try { z = +localStorage.getItem(paieskaRaktas()) || 0; } catch (err) {}
+  const ats = be_raidziu($('paieska-laukas').value);
+  const gerai = ats && p.zingsniai[z].atsakymai.some(r => ats.split(' ').some(zodis => zodis.startsWith(r)));
+  if (!gerai) {
+    rodyti('paieska-klaida', true);
+    $('paieska-laukas').classList.remove('purto'); void $('paieska-laukas').offsetWidth; $('paieska-laukas').classList.add('purto');
+    return;
+  }
+  zvaigzdes(); $('paieska-laukas').blur();
+  try { localStorage.setItem(paieskaRaktas(), z + 1); } catch (err) {}
+  setTimeout(() => { paieskaRodyti(); $('paieska').scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 700);
+};
 async function rastiFaila(kelias) {
   try { const r = await fetch(kelias, { method: 'HEAD', cache: 'no-store' }); return r.ok ? kelias : null; } catch (e) { return null; }
 }
@@ -239,6 +303,9 @@ async function rodytiDiena(n, siandien) {
   uzduotiesVideo = kelias;
   atliktaVideo = kelias ? await rastiVideo(n, '-atlikta') : null;
   delionesVaizdas = kelias ? await rastiFaila(`diena-${dd(n)}-delione.jpg`) : null;
+  rodomaDiena = n;
+  dienosNust = (kelias && window.DIENOS && window.DIENOS[n]) || {};
+  $('atlikome').textContent = dienosNust.mygtukas || '✅ Atlikome užduotį!';
   uzduotiesMygtukai(false);
   if (!kelias) {
     $('zinute').textContent = siandien
@@ -310,6 +377,10 @@ $('atlikome').onclick = () => {
   if (delionesVaizdas) {
     delionePradeti(delionesVaizdas); rodyti('delione', true);
     if (!atliktaVideo) setTimeout(() => $('delione').scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+  }
+  if (dienosNust.paieska) {
+    paieskaRodyti(); rodyti('paieska', true);
+    if (!atliktaVideo) setTimeout(() => $('paieska').scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
   }
 };
 $('atgal-uzduotis').onclick = () => {
