@@ -60,6 +60,36 @@
   .paieska-klaida { color:var(--raud); font-weight:800; margin:12px 0 0; }
   .paieska-pabaiga { margin:6px 0 0; background:var(--raud); color:#fff; border-radius:16px; padding:18px 12px;
     font-size:1.5rem; font-weight:800; animation:soka .9s ease-in-out infinite; }
+  /* ---------- Žaidimai ---------- */
+  .zaidimas { margin-top:18px; }
+  .zd-kortele { background:var(--pop); border-radius:18px; padding:20px 14px 24px; box-shadow:0 10px 24px rgba(90,60,10,.18); }
+  .zd-kortele.zd-nauja { animation:atsiranda .45s ease-out; }
+  .zd-eile { font-family:'Great Vibes',cursive; font-weight:400; color:var(--raud); font-size:2.6rem; margin:0 0 6px; }
+  .zd-zinute { font-size:1.2rem; font-weight:800; margin:6px 0 14px; min-height:1.6em; }
+  .zd-dovana { background:var(--raud); color:#fff; border-radius:16px; padding:18px 12px; font-size:1.4rem; font-weight:800;
+    box-shadow:0 10px 24px rgba(120,20,30,.3); animation:soka .9s ease-in-out infinite; }
+  .zd-dovana.senas { animation:none; font-size:1rem; padding:10px 12px; margin-bottom:10px; opacity:.85; }
+  .zd-stalas { position:relative; height:200px; margin:10px 0 4px; border-radius:14px;
+    background:linear-gradient(#f8ecd0, #ecd8ad); box-shadow:inset 0 -14px 0 #dcc28d; }
+  .zd-dovanele { position:absolute; bottom:22px; font-size:52px; transform:translateX(-50%); transition:opacity .3s; }
+  .zd-puodelis { position:absolute; bottom:16px; width:30%; max-width:110px; aspect-ratio:1/1.15; border:0; padding:0; cursor:pointer;
+    background:linear-gradient(90deg, rgba(255,255,255,.0) 0 18%, rgba(255,255,255,.28) 18% 26%, rgba(255,255,255,0) 26%),
+      linear-gradient(#c5182c 0 30%, #fff 30% 40%, #c5182c 40% 100%);
+    clip-path:polygon(14% 0, 86% 0, 100% 100%, 0 100%); border-radius:6px;
+    filter:drop-shadow(0 6px 4px rgba(80,40,0,.3));
+    transition:left .42s ease-in-out, transform .42s ease-in-out; z-index:2; }
+  .zd-stalas.maisoma .zd-puodelis { cursor:default; }
+  .zd-puodelis.tuscias { filter:drop-shadow(0 6px 4px rgba(80,40,0,.3)) grayscale(.5); }
+  .zd-atmintis { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+  .zd-korta { position:relative; aspect-ratio:1; border:0; padding:0; background:none; cursor:pointer; perspective:600px; }
+  .zd-korta span { position:absolute; inset:0; border-radius:12px; backface-visibility:hidden; transition:transform .45s;
+    box-shadow:0 3px 8px rgba(0,0,0,.2); }
+  .zd-nugara { display:grid; place-items:center; font-size:2rem;
+    background:repeating-linear-gradient(45deg, #c5182c 0 10px, #b0121f 10px 20px); border:3px solid #fff; }
+  .zd-veidas { background-size:cover; background-position:center; transform:rotateY(180deg); border:3px solid #fff; }
+  .zd-korta.atversta .zd-nugara { transform:rotateY(180deg); }
+  .zd-korta.atversta .zd-veidas { transform:rotateY(360deg); }
+  .zd-korta.rasta .zd-veidas { border-color:#4caf50; box-shadow:0 0 0 3px #4caf50; }
   #delione { margin-top:18px; }
   .delione-antraste { font-family:'Great Vibes',cursive; font-weight:400; color:var(--raud); font-size:2.3rem; margin:0 0 10px; }
   .delione { display:grid; grid-template-columns:repeat(2,1fr); grid-template-rows:repeat(3,1fr); gap:5px;
@@ -108,6 +138,8 @@
       <button class="mygtukas antras" id="atgal-uzduotis" hidden>Užduotis</button>
     </div>
 
+    <div id="zaidimas" class="zaidimas" hidden></div>
+
     <div id="paieska" class="paieska" hidden>
       <div class="paieska-varle">🐸</div>
       <p class="paieska-ivadas" id="paieska-ivadas"></p>
@@ -148,6 +180,7 @@
   </main>
 
 <script src="dienos.js"></script>
+<script src="zaidimai.js"></script>
 <script>
 // Viešas VAPID raktas (slaptasis laikomas tik GitHub Secrets)
 const VAPID_PUBLIC = 'BMux_0VQKcDSxlwQ8TzLsGnlSAxRxxsm1yoFkDF0P7tkYWZDAuE_jAT59NwyMA1DaUhm4Ue8-YXaztDAKYG5JRs';
@@ -184,10 +217,10 @@ function rodyti(id, ar) { $(id).hidden = !ar; }
 // Jei yra diena-NN-delione.jpg, paspaudus mygtuką atsiranda 6 detalių dėlionė
 let uzduotiesVideo = null, atliktaVideo = null, delionesVaizdas = null, dienosNust = {}, rodomaDiena = 0;
 function uzduotiesMygtukai(rodomasAtlikta) {
-  const yraPriedas = !!(atliktaVideo || delionesVaizdas || dienosNust.paieska);
+  const yraPriedas = !!(atliktaVideo || delionesVaizdas || dienosNust.paieska || dienosNust.zaidimas);
   rodyti('atlikome', yraPriedas && !rodomasAtlikta);
   rodyti('atgal-uzduotis', yraPriedas && rodomasAtlikta);
-  if (!rodomasAtlikta) { rodyti('delione', false); rodyti('paieska', false); }
+  if (!rodomasAtlikta) { rodyti('delione', false); rodyti('paieska', false); rodyti('zaidimas', false); }
 }
 
 // ---------- Paieškos žaidimas: užuomina → įrašyti spalvą → kita užuomina ----------
@@ -377,6 +410,10 @@ $('atlikome').onclick = () => {
   if (delionesVaizdas) {
     delionePradeti(delionesVaizdas); rodyti('delione', true);
     if (!atliktaVideo) setTimeout(() => $('delione').scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+  }
+  if (dienosNust.zaidimas) {
+    zaidimasPradeti(dienosNust.zaidimas, rodomaDiena, $('zaidimas')); rodyti('zaidimas', true);
+    if (!atliktaVideo) setTimeout(() => $('zaidimas').scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
   }
   if (dienosNust.paieska) {
     paieskaRodyti(); rodyti('paieska', true);
