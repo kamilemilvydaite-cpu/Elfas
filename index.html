@@ -339,7 +339,7 @@ async function rodytiDiena(n, siandien) {
   atliktaVideo = kelias ? await rastiVideo(n, '-atlikta') : null;
   delionesVaizdas = kelias ? await rastiFaila(`diena-${dd(n)}-delione.jpg`) : null;
   rodomaDiena = n;
-  dienosNust = (kelias && window.DIENOS && window.DIENOS[n]) || {};
+  dienosNust = (window.DIENOS && window.DIENOS[n]) || {};
   $('atlikome').textContent = dienosNust.mygtukas || '✅ Atlikome užduotį!';
   uzduotiesMygtukai(false);
   if (!kelias) {
@@ -347,9 +347,14 @@ async function rodytiDiena(n, siandien) {
       ? 'Elfas dar rašo šiandienos laišką ✍️ Užsuk šiek tiek vėliau!'
       : 'Šio laiško elfas dar neatnešė.';
     rodyti('vokas', false); rodyti('patarimas', false); rodyti('zinute', true);
+    // žaidimas ar paieška veikia ir be video
+    if (dienosNust.zaidimas || dienosNust.paieska) {
+      $('zinute').textContent = 'Elfas paruošė žaidimą! 🎁';
+      rodyti('grotuvas', true); rodyti('video', false); rodyti('dar-karta', false);
+    }
     return;
   }
-  $('video').src = kelias;
+  $('video').src = kelias; rodyti('video', true); rodyti('dar-karta', true);
   if (siandien) {
     // Vokas: vaikas paliečia, tada video groja su garsu
     const vokas = $('vokas');
@@ -423,6 +428,7 @@ $('atlikome').onclick = () => {
   }
 };
 $('atgal-uzduotis').onclick = () => {
+  if (!uzduotiesVideo) { uzduotiesMygtukai(false); return; }
   const v = $('video'); rodyti('video', true); rodyti('dar-karta', true);
   v.src = uzduotiesVideo; v.play().catch(() => {});
   uzduotiesMygtukai(false);
