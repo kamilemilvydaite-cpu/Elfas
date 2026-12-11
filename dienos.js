@@ -18,10 +18,14 @@ window.DIENOS = {
       tipas: 'atmintis',
       zaidejai: [
         { eile: 'Majaus eilė', mygtukas: 'Majau, žaidžiam!', dovana: 'Majau, tavo dovanėlė slepiasi prie batų!',
-          nuotraukos: ['atmintis-1.jpg', 'atmintis-2.jpg', 'atmintis-3.jpg', 'atmintis-4.jpg'] },
+          nuotraukos: ['m1','m2','m3','m4','m5','m6','m7','m8','m9','m10'].map(x => `atmintis-${x}.jpg`) },
         { eile: 'Emilijos eilė', mygtukas: 'Emilija, žaidžiam!', dovana: 'Emilija, tavo dovanėlė slepiasi džiovyklėje!',
-          nuotraukos: ['atmintis-5.jpg', 'atmintis-6.jpg', 'atmintis-7.jpg', 'atmintis-8.jpg'] }
-      ]
+          nuotraukos: ['e1','e2','e3','e4','e5','e6','e7','e8','e9','e10'].map(x => `atmintis-${x}.jpg`) }
+      ],
+      pabaiga: {
+        tekstas: 'O dabar suraskite mane! Vienoje iš šių nuotraukų vietų aš iš tiesų esu. Bet kurioje? 🕵️',
+        nuotraukos: ['m1','m2','m3','m4','m5','m6','m7','m8','m9','m10','e1','e2','e3','e4','e5','e6','e7','e8','e9','e10'].map(x => `atmintis-${x}.jpg`)
+      }
     }
   },
   6: {

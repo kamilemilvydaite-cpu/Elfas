@@ -13,7 +13,7 @@
 
     // jau laimėtų žaidėjų dovanų užrašai
     for (let i = 0; i < Math.min(atlikta, zaid.length); i++) vieta.appendChild(el('div', 'zd-dovana senas', '🎁 ' + zaid[i].dovana));
-    if (atlikta >= zaid.length) return;
+    if (atlikta >= zaid.length) { rodytiPabaiga(); return; }
 
     const kortele = el('div', 'zd-kortele');
     vieta.appendChild(kortele);
@@ -35,6 +35,19 @@
       };
     }
 
+    function rodytiPabaiga() {
+      if (!nust.pabaiga) return;
+      const k = el('div', 'zd-kortele zd-nauja zd-pabaiga');
+      k.appendChild(el('div', 'zd-dovana', nust.pabaiga.tekstas));
+      if (nust.pabaiga.nuotraukos) {
+        const g = el('div', 'zd-galerija');
+        nust.pabaiga.nuotraukos.forEach(src => { const i = el('img'); i.src = src; i.alt = ''; g.appendChild(i); });
+        k.appendChild(g);
+      }
+      vieta.appendChild(k);
+      return k;
+    }
+
     async function laimejo(i) {
       try { localStorage.setItem(raktas, i + 1); } catch (e) {}
       if (window.zvaigzdes) window.zvaigzdes();
@@ -52,6 +65,16 @@
           kortele.scrollIntoView({ behavior: 'smooth', block: 'start' });
         };
         kortele.appendChild(kitas);
+      } else if (nust.pabaiga) {
+        const toliau = el('button', 'mygtukas antras', 'Toliau ➜');
+        toliau.style.marginTop = '18px';
+        toliau.onclick = () => {
+          kortele.className = ''; kortele.innerHTML = '';
+          kortele.appendChild(el('div', 'zd-dovana senas', '🎁 ' + z.dovana));
+          const k = rodytiPabaiga(); if (window.zvaigzdes) window.zvaigzdes();
+          k.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        };
+        kortele.appendChild(toliau);
       }
       kortele.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
