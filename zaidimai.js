@@ -185,7 +185,7 @@
         }
         antr.textContent = '💥 BUM! 💥';
         setTimeout(() => kalba(`${Z[kas].vardas} susprogdino bombą! Liko ${KIEK - sprogo[kas]}.`, 'bum'), 700);
-        setTimeout(() => { kas = priesas; eile(); }, 3600);
+        setTimeout(() => { kas = priesas; toliau(); }, 3600);
         return;
       }
       if (bomb[kas].has(i)) {
@@ -195,7 +195,16 @@
         b.classList.add('atidarytas'); b.firstChild.textContent = '✨';
         kalba('Tuščia, uff! 😮‍💨', 'tuscia');
       }
-      setTimeout(() => { kas = priesas; eile(); }, bomb[kas].has(i) ? 3800 : 1800);
+      setTimeout(() => { kas = priesas; toliau(); }, bomb[kas].has(i) ? 3800 : 1800);
+    }
+    // Jei abu paslėpė bombą tame pačiame stiklainyje, gali nebelikti ko atidaryti – tada laimi mažiau susprogdinęs
+    function toliau() {
+      const liko = st.some(x => !x.classList.contains('atidarytas') && !x.classList.contains('savas') && !x.classList.contains('sprogo'));
+      if (liko) { eile(); return; }
+      fazė = 'baigta';
+      const w = sprogo[0] === sprogo[1] ? -1 : (sprogo[0] < sprogo[1] ? 0 : 1);
+      try { localStorage.setItem(raktas + '-laimejo', w); } catch (e) {}
+      pabaiga(w, false);
     }
     function pradetiZaidima() {
       k.innerHTML = '';
@@ -214,11 +223,15 @@
     }
     function pabaiga(w, senas) {
       if (!senas && window.zvaigzdes) window.zvaigzdes();
-      if (!senas) sakyti('laimejo-' + zr(w));
-      const zaid = Z[w];
+      if (!senas && w >= 0) sakyti('laimejo-' + zr(w));
       const blokas = el('div', 'zd-kortele zd-nauja');
-      blokas.appendChild(el('div', 'zd-dovana', `🏆 Laimėjo ${zaid.vardas}!`));
-      blokas.appendChild(el('p', 'zd-zinute', `${zaid.kreipinys}, spausk ir pažiūrėk elfo užuominą!`));
+      if (w >= 0) {
+        blokas.appendChild(el('div', 'zd-dovana', `🏆 Laimėjo ${Z[w].vardas}!`));
+        blokas.appendChild(el('p', 'zd-zinute', `${Z[w].kreipinys}, spausk ir pažiūrėk elfo užuominą!`));
+      } else {
+        blokas.appendChild(el('div', 'zd-dovana', '🤝 Lygiosios! Laimėjote abu!'));
+        blokas.appendChild(el('p', 'zd-zinute', 'Spauskite ir pažiūrėkite elfo užuominą!'));
+      }
       const v = el('video', 'zd-uzuomina'); v.src = nust.video; v.playsInline = true; v.controls = true; v.preload = 'auto'; v.hidden = true;
       const myg = el('button', 'mygtukas didelis', '▶ Elfo užuomina');
       myg.onclick = () => { if (balsas) balsas.pause(); myg.remove(); v.hidden = false; v.play().catch(() => {}); };
