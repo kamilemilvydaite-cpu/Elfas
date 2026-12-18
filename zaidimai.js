@@ -185,7 +185,7 @@
         }
         antr.textContent = '💥 BUM! 💥';
         setTimeout(() => kalba(`${Z[kas].vardas} susprogdino bombą! Liko ${KIEK - sprogo[kas]}.`, 'bum'), 700);
-        setTimeout(() => { kas = priesas; eile(); }, 3000);
+        setTimeout(() => { kas = priesas; eile(); }, 3600);
         return;
       }
       if (bomb[kas].has(i)) {
@@ -195,7 +195,7 @@
         b.classList.add('atidarytas'); b.firstChild.textContent = '✨';
         kalba('Tuščia, uff! 😮‍💨', 'tuscia');
       }
-      setTimeout(() => { kas = priesas; eile(); }, 1800);
+      setTimeout(() => { kas = priesas; eile(); }, bomb[kas].has(i) ? 3800 : 1800);
     }
     function pradetiZaidima() {
       k.innerHTML = '';
