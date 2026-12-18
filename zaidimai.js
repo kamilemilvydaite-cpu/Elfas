@@ -9,6 +9,7 @@
     const raktas = 'zaidimas-' + diena;
     let atlikta = 0; try { atlikta = +localStorage.getItem(raktas) || 0; } catch (e) {}
     vieta.innerHTML = '';
+    if (nust.tipas === 'bombos') { bombos(nust, raktas, vieta); return; }
     const zaid = nust.zaidejai;
 
     // jau laimėtų žaidėjų dovanų užrašai
@@ -79,6 +80,125 @@
       kortele.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
   };
+
+  // ---------- Bombos stiklainiuose: abu slepia po 3 bombas, paskui spėlioja tame pačiame lauke ----------
+  function sprogimoGarsas() {
+    try {
+      const C = window.AudioContext || window.webkitAudioContext; const a = new C();
+      const n = a.sampleRate * 1.2, b = a.createBuffer(1, n, a.sampleRate), d = b.getChannelData(0);
+      for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3);
+      const s = a.createBufferSource(); s.buffer = b;
+      const f = a.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 900;
+      const g = a.createGain(); g.gain.value = 1.4;
+      s.connect(f); f.connect(g); g.connect(a.destination); s.start();
+    } catch (e) {}
+  }
+  function bombos(nust, raktas, vieta) {
+    const N = 25, KIEK = nust.kiek || 3, Z = nust.zaidejai; // Z[0] slepia ir spėja pirmas
+    const k = el('div', 'zd-kortele zd-nauja'); vieta.appendChild(k);
+    let laimetojas = null; try { laimetojas = localStorage.getItem(raktas + '-laimejo'); } catch (e) {}
+    if (laimetojas !== null) { pabaiga(+laimetojas, true); return; }
+
+    const bomb = [new Set(), new Set()];
+    let fazė = 'slepti', kas = 0;
+    const antr = el('h2', 'zd-eile'), zin = el('p', 'zd-zinute'), tinklas = el('div', 'zd-bombos');
+    const mygt = el('button', 'mygtukas didelis');
+    const st = [];
+    const uzdengti = el('button', 'mygtukas antras', 'Uždengti ➜'); uzdengti.style.marginTop = '6px';
+    uzdengti.onclick = () => {
+      fazė = 'laukti'; atnaujinti(); tinklas.remove(); uzdengti.remove();
+      if (kas === 0) pradziaSlepti(1); else pradetiZaidima();
+    };
+    for (let i = 0; i < N; i++) {
+      const b = el('button', 'zd-st'); b.innerHTML = '🫙<span class="zd-zenkl"></span>';
+      b.onclick = () => spausti(i); st.push(b); tinklas.appendChild(b);
+    }
+    pradziaSlepti(0);
+
+    function pradziaSlepti(z) {
+      kas = z; fazė = 'laukti';
+      k.innerHTML = ''; antr.textContent = Z[z].vardas + ' slepia bombas';
+      zin.textContent = `${Z[1 - z].vardas}, nežiūrėk! 🙈`;
+      mygt.textContent = Z[z].kreipinys + ', slepiam!'; mygt.hidden = false;
+      mygt.onclick = () => {
+        fazė = 'slepti'; mygt.hidden = true; uzdengti.hidden = true; k.append(tinklas, uzdengti);
+        zin.textContent = `${Z[z].kreipinys}, paliesk ${KIEK} stiklainius ir paslėpk juose bombas 💣`;
+        atnaujinti();
+      };
+      k.append(antr, zin, mygt);
+    }
+    function atnaujinti() {
+      st.forEach((b, i) => {
+        const p = fazė === 'slepti' && bomb[kas].has(i);
+        b.classList.toggle('pazym', p);
+        b.querySelector('.zd-zenkl').textContent = p ? '💣' : '';
+      });
+    }
+    function spausti(i) {
+      const b = st[i];
+      if (fazė === 'slepti') {
+        const m = bomb[kas];
+        if (m.has(i)) m.delete(i); else if (m.size < KIEK) m.add(i);
+        atnaujinti();
+        uzdengti.hidden = m.size !== KIEK;
+        zin.textContent = m.size === KIEK ? 'Paslėpta! 🤫' : `${Z[kas].kreipinys}, paliesk ${KIEK} stiklainius ir paslėpk juose bombas 💣`;
+        return;
+      }
+      if (fazė !== 'speti' || b.classList.contains('atidarytas') || b.classList.contains('savas')) return;
+      const priesas = 1 - kas;
+      if (bomb[priesas].has(i)) {
+        fazė = 'baigta';
+        b.classList.add('sprogo'); b.firstChild.textContent = '💥';
+        sprogimoGarsas(); k.classList.add('zd-drebeti'); if (navigator.vibrate) navigator.vibrate(400);
+        antr.textContent = '💥 BUM! 💥'; zin.textContent = `${Z[kas].vardas} susprogo!`;
+        setTimeout(() => {
+          st.forEach((x, j) => { if (j !== i && (bomb[0].has(j) || bomb[1].has(j))) { x.firstChild.textContent = '💣'; x.classList.add('pazym'); } });
+        }, 700);
+        setTimeout(() => { try { localStorage.setItem(raktas + '-laimejo', priesas); } catch (e) {} pabaiga(priesas, false); }, 2600);
+        return;
+      }
+      if (bomb[kas].has(i)) {
+        b.classList.add('savas'); b.firstChild.textContent = '💣';
+        zin.textContent = `Ups! Tai tavo paties bomba – tau ji nepavojinga 😅`;
+      } else {
+        b.classList.add('atidarytas'); b.firstChild.textContent = '✨';
+        zin.textContent = 'Tuščia, uff! 😮‍💨';
+      }
+      fazė = 'laukti';
+      setTimeout(() => { kas = priesas; eile(); }, 1300);
+    }
+    function pradetiZaidima() {
+      k.innerHTML = '';
+      antr.textContent = 'Ieškom bombų!';
+      zin.textContent = 'Lieskite stiklainius paeiliui. Kas paliečia kito bombą – susprogsta! 💣';
+      const p = el('button', 'mygtukas didelis', 'Pradedam!');
+      p.onclick = () => { p.remove(); k.appendChild(tinklas); kas = 0; eile(); };
+      k.append(antr, zin, p);
+    }
+    function eile() {
+      fazė = 'speti';
+      k.classList.remove('zd-drebeti');
+      antr.textContent = Z[kas].vardas + ' renkasi';
+      zin.textContent = `${Z[kas].kreipinys}, kurį stiklainį atidarysi?`;
+    }
+    function pabaiga(w, senas) {
+      if (!senas && window.zvaigzdes) window.zvaigzdes();
+      const zaid = Z[w];
+      const blokas = el('div', 'zd-kortele zd-nauja');
+      blokas.appendChild(el('div', 'zd-dovana', `🏆 Laimėjo ${zaid.vardas}!`));
+      blokas.appendChild(el('p', 'zd-zinute', `${zaid.kreipinys}, spausk ir pažiūrėk elfo užuominą!`));
+      const v = el('video', 'zd-uzuomina'); v.src = nust.video; v.playsInline = true; v.controls = true; v.preload = 'auto'; v.hidden = true;
+      const myg = el('button', 'mygtukas didelis', '▶ Elfo užuomina');
+      myg.onclick = () => { myg.remove(); v.hidden = false; v.play().catch(() => {}); };
+      blokas.append(myg, v);
+      const vel = el('button', 'mygtukas antras', 'Žaisti dar kartą 🔁'); vel.style.marginTop = '14px';
+      vel.onclick = () => { try { localStorage.removeItem(raktas + '-laimejo'); } catch (e) {} bombos(nust, raktas, (vieta.innerHTML = '', vieta)); };
+      blokas.appendChild(vel);
+      if (senas) { k.replaceWith(blokas); }
+      else { k.after(blokas); }
+      blokas.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
 
   // ---------- Po kuria stiklinaite dovanėlė ----------
   function stiklines(laukas, pabaiga) {

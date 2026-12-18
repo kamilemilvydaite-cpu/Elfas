@@ -1,6 +1,13 @@
 // Dienų nustatymai. Čia keičiamas mygtuko užrašas ir paieškos žaidimas (užuominos su atsakymais).
 // atsakymai: žodžių pradžios be lietuviškų raidžių – tinka „mėlyna“, „mėlynas“, „melyna“, „Mėlyną“.
 window.DIENOS = {
+  19: {
+    mygtukas: 'Žaidžiam! 💣',
+    zaidimas: {
+      tipas: 'bombos', kiek: 3, video: 'diena-19-uzuomina.mp4',
+      zaidejai: [ { vardas: 'Majus', kreipinys: 'Majau' }, { vardas: 'Emilija', kreipinys: 'Emilija' } ]
+    }
+  },
   12: {
     mygtukas: 'Žaidžiam! 🎁',
     zaidimas: {

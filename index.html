@@ -83,6 +83,19 @@
   .zd-atmintis { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; }
   .zd-galerija { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-top:16px; }
   .zd-galerija img { width:100%; aspect-ratio:1; object-fit:cover; border-radius:10px; border:3px solid #fff; box-shadow:0 3px 8px rgba(0,0,0,.2); }
+  .zd-bombos { display:grid; grid-template-columns:repeat(5,1fr); gap:6px; margin:8px 0 12px; }
+  .zd-st { position:relative; aspect-ratio:1; border:0; border-radius:12px; padding:0; cursor:pointer; font-size:2rem;
+    background:#fff6e3; box-shadow:0 3px 6px rgba(90,60,10,.18); display:grid; place-items:center; transition:transform .15s, background .2s; }
+  .zd-st:active { transform:scale(.92); }
+  .zd-st .zd-zenkl { position:absolute; right:2px; bottom:0; font-size:1.1rem; }
+  .zd-st.pazym { background:#ffd8d2; }
+  .zd-st.atidarytas { background:#dff2d8; cursor:default; }
+  .zd-st.savas { background:#e5e5e5; cursor:default; }
+  .zd-st.sprogo { background:#ff7043; animation:sprogsta .6s ease-out; z-index:2; }
+  @keyframes sprogsta { 0%{transform:scale(1)} 30%{transform:scale(1.7)} 100%{transform:scale(1)} }
+  .zd-drebeti { animation:drebeti .5s; }
+  @keyframes drebeti { 0%,100%{transform:translate(0)} 20%{transform:translate(-8px,4px)} 40%{transform:translate(7px,-5px)} 60%{transform:translate(-6px,-3px)} 80%{transform:translate(5px,4px)} }
+  .zd-uzuomina { width:100%; max-height:62vh; border-radius:14px; margin-top:14px; background:#000; }
   .zd-korta { position:relative; aspect-ratio:1; border:0; padding:0; background:none; cursor:pointer; perspective:600px; }
   .zd-korta span { position:absolute; inset:0; border-radius:12px; backface-visibility:hidden; transition:transform .45s;
     box-shadow:0 3px 8px rgba(0,0,0,.2); }
