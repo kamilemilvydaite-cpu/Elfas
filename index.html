@@ -108,8 +108,8 @@
   .sk-vp { flex:1; position:relative; overflow:hidden; touch-action:none; }
   .sk-wr { position:absolute; left:0; top:0; transform-origin:0 0; }
   .sk-img { width:100%; height:100%; display:block; user-select:none; -webkit-user-select:none; pointer-events:none; }
-  .sk-lopas { position:absolute; pointer-events:none; opacity:0; transition:opacity .6s; }
-  .sk-lopas.matomas { opacity:1; }
+  .sk-sluoksnis { position:absolute; pointer-events:none; transition:opacity .6s, transform .6s; }
+  .sk-sluoksnis.dingo { opacity:0; transform:scale(1.15); }
   .sk-kibirk { position:absolute; display:grid; place-items:center; font-size:60px; pointer-events:none; animation:skKib .9s ease-out forwards; }
   @keyframes skKib { 0%{transform:scale(.3);opacity:0} 30%{transform:scale(1.3);opacity:1} 100%{transform:scale(1.6);opacity:0} }
   .sk-eile { display:flex; align-items:center; gap:14px; width:100%; border-radius:16px; padding:6px 10px; }
@@ -401,6 +401,7 @@ async function rodytiDiena(n, siandien) {
     if (dienosNust.zaidimas || dienosNust.paieska) {
       $('zinute').textContent = 'Elfas paruošė žaidimą! 🎁';
       rodyti('grotuvas', true); rodyti('video', false); rodyti('dar-karta', false);
+      if (dienosNust.iskart && dienosNust.zaidimas) { uzduotiesMygtukai(true); zaidimasPradeti(dienosNust.zaidimas, rodomaDiena, $('zaidimas')); rodyti('zaidimas', true); }
     }
     return;
   }

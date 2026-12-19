@@ -114,6 +114,7 @@
     const k = el('div', 'zd-kortele zd-nauja'); vieta.appendChild(k);
     let kaKaRado = false;
     korteleRodyti();
+    if (nust.iskart && !bus.elfas) setTimeout(atidaryti, 300);
 
     function korteleRodyti() {
       k.innerHTML = '';
@@ -149,18 +150,17 @@
       const pag = el('button', 'sk-btn', '🔍'); const uzd = el('button', 'sk-btn', '✕');
       virsus.append(skaic, el('div', 'sk-tarpas'), pag, uzd);
       const vp = el('div', 'sk-vp'); const wr = el('div', 'sk-wr');
-      const img = el('img', 'sk-img'); img.src = A + 'scena.jpg'; img.draggable = false; img.alt = '';
+      const img = el('img', 'sk-img'); img.src = A + 'tuscia.jpg'; img.draggable = false; img.alt = '';
       wr.appendChild(img); vp.appendChild(wr);
       const proc = (v, m) => v / m * 100 + '%';
       const deti = (e, x, y, w, h) => Object.assign(e.style, { left: proc(x, W), top: proc(y, H), width: proc(w, W), height: proc(h, H) });
-      // tušti lopai (daiktui dingus)
-      const lopai = {};
-      D.forEach(d => {
-        const l = el('img', 'sk-lopas'); l.src = A + 'be-' + d.k + '.png'; l.alt = ''; l.draggable = false;
-        const p = d.p || [d.b[0] - 12, d.b[1] - 12, d.b[2] + 12, d.b[3] + 12];
-        deti(l, p[0], p[1], p[2] - p[0], p[3] - p[1]);
-        if (bus.rasti.includes(d.k)) l.classList.add('matomas');
-        wr.appendChild(l); lopai[d.k] = l;
+      // daiktai – atskiri sluoksniai ant tuščio kambario; radus sluoksnis išnyksta
+      const sluoks = {};
+      [...D].sort((a, b) => a.p[3] - b.p[3]).forEach(d => {
+        const l = el('img', 'sk-sluoksnis'); l.src = A + 'sl-' + d.k + '.png'; l.alt = ''; l.draggable = false;
+        deti(l, d.p[0], d.p[1], d.p[2] - d.p[0], d.p[3] - d.p[1]);
+        if (bus.rasti.includes(d.k)) l.classList.add('dingo');
+        wr.appendChild(l); sluoks[d.k] = l;
       });
       // elfas už krepšio priekio
       const elfImg = el('img', 'sk-elfas'); elfImg.src = A + 'elfas.png'; elfImg.alt = ''; elfImg.draggable = false;
@@ -263,7 +263,7 @@
       function rado(d) {
         uzimta = true;
         bus.rasti.push(d.k); saugoti(); dzin(false); if (navigator.vibrate) navigator.vibrate(40);
-        lopai[d.k].classList.add('matomas');
+        sluoks[d.k].classList.add('dingo');
         const kib = el('div', 'sk-kibirk'); const c = [(d.b[0] + d.b[2]) / 2, (d.b[1] + d.b[3]) / 2];
         deti(kib, c[0] - 60, c[1] - 60, 120, 120); kib.textContent = '✨'; wr.appendChild(kib); setTimeout(() => kib.remove(), 900);
         setTimeout(() => { uzimta = false; if (viskas()) visiRasti(); else juostaRodyti(); }, 700);
