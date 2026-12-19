@@ -10,6 +10,7 @@
     let atlikta = 0; try { atlikta = +localStorage.getItem(raktas) || 0; } catch (e) {}
     vieta.innerHTML = '';
     if (nust.tipas === 'bombos') { bombos(nust, raktas, vieta); return; }
+    if (nust.tipas === 'surask') { surask(nust, raktas, vieta); return; }
     const zaid = nust.zaidejai;
 
     // jau laimėtų žaidėjų dovanų užrašai
@@ -80,6 +81,196 @@
       kortele.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
   };
+
+  // ---------- Surask daiktus paveikslėlyje, paskui – pasislėpusį elfą ----------
+  function dzin(auksciau) {
+    try {
+      const C = window.AudioContext || window.webkitAudioContext; const a = new C();
+      [0, 0.09].forEach((t, i) => {
+        const o = a.createOscillator(), g = a.createGain(); o.type = 'sine';
+        o.frequency.value = (auksciau ? 990 : 784) * (i ? 1.5 : 1);
+        g.gain.setValueAtTime(0.0001, a.currentTime + t); g.gain.exponentialRampToValueAtTime(0.3, a.currentTime + t + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + t + 0.35);
+        o.connect(g); g.connect(a.destination); o.start(a.currentTime + t); o.stop(a.currentTime + t + 0.4);
+      });
+    } catch (e) {}
+  }
+  function surask(nust, raktas, vieta) {
+    const D = nust.daiktai, A = nust.aplankas, W = nust.w, H = nust.h, E = nust.elfas;
+    let bus = { rasti: [], elfas: false };
+    try { bus = Object.assign(bus, JSON.parse(localStorage.getItem(raktas + '-surask') || '{}')); } catch (e) {}
+    const saugoti = () => { try { localStorage.setItem(raktas + '-surask', JSON.stringify(bus)); } catch (e) {} };
+
+    const k = el('div', 'zd-kortele zd-nauja'); vieta.appendChild(k);
+    korteleRodyti();
+
+    function korteleRodyti() {
+      k.innerHTML = '';
+      if (bus.elfas) {
+        k.appendChild(el('div', 'zd-dovana', '🎉 Radote elfą!'));
+        k.appendChild(el('p', 'zd-zinute', 'Spauskite ir pažiūrėkite elfo žinutę!'));
+        const v = el('video', 'zd-uzuomina'); v.playsInline = true; v.controls = true; v.preload = 'auto'; v.hidden = true;
+        const myg = el('button', 'mygtukas didelis', '▶ Elfo žinutė');
+        const nera = el('p', 'zd-zinute', 'Elfas savo žinutę dar rašo… Užsukite šiek tiek vėliau! ✉️'); nera.hidden = true;
+        v.onerror = () => { myg.hidden = true; v.hidden = true; nera.hidden = false; };
+        v.src = nust.video + '?v=' + Date.now().toString().slice(0, 7);
+        myg.onclick = () => { myg.remove(); v.hidden = false; v.play().catch(() => {}); };
+        k.append(myg, v, nera);
+        const vel = el('button', 'mygtukas antras', 'Žaisti dar kartą 🔁'); vel.style.marginTop = '14px';
+        vel.onclick = () => { bus = { rasti: [], elfas: false }; saugoti(); atidaryti(); };
+        k.appendChild(vel);
+        return;
+      }
+      k.appendChild(el('h2', 'zd-eile', 'Surask daiktus!'));
+      k.appendChild(el('p', 'zd-zinute', `Paveikslėlyje paslėpta ${D.length} daiktų. Kai visus surasite – kažkas dar pasirodys… 🤫`));
+      if (bus.rasti.length) k.appendChild(el('p', 'zd-zinute', `Jau rasta: ${bus.rasti.length}/${D.length}`));
+      const p = el('button', 'mygtukas didelis', bus.rasti.length ? '🔎 Tęsti paiešką' : '🔎 Pradėti paiešką');
+      p.onclick = atidaryti; k.appendChild(p);
+    }
+
+    function atidaryti() {
+      const ov = el('div', 'sk-ov'); document.body.appendChild(ov);
+      document.documentElement.style.overflow = 'hidden';
+      const virsus = el('div', 'sk-virsus');
+      const skaic = el('div', 'sk-skaic');
+      const pag = el('button', 'sk-btn', '🔍'); const uzd = el('button', 'sk-btn', '✕');
+      virsus.append(skaic, el('div', 'sk-tarpas'), pag, uzd);
+      const vp = el('div', 'sk-vp'); const wr = el('div', 'sk-wr');
+      const img = el('img', 'sk-img'); img.src = A + 'scena.jpg'; img.draggable = false; img.alt = '';
+      wr.appendChild(img); vp.appendChild(wr);
+      const elfImg = el('img', 'sk-elfas'); elfImg.src = A + 'elfas.png'; elfImg.alt = '';
+      Object.assign(elfImg.style, { left: E.x / W * 100 + '%', top: E.y / H * 100 + '%', width: E.w / W * 100 + '%' });
+      elfImg.hidden = true; wr.appendChild(elfImg);
+      const juosta = el('div', 'sk-juosta');
+      ov.append(virsus, vp, juosta);
+
+      const zenklai = {};
+      D.forEach(d => {
+        const z = el('div', 'sk-zenkl'); Object.assign(z.style, { left: d.b[0] / W * 100 + '%', top: d.b[1] / H * 100 + '%', width: (d.b[2] - d.b[0]) / W * 100 + '%', height: (d.b[3] - d.b[1]) / H * 100 + '%' });
+        z.hidden = !bus.rasti.includes(d.k); wr.appendChild(z); zenklai[d.k] = z;
+      });
+      const ikonos = {};
+      function juostaRodyti() {
+        juosta.innerHTML = '';
+        if (bus.rasti.length >= D.length) {
+          juosta.appendChild(el('div', 'sk-elfo-uzr', '🧝 Elfas pasislėpė paveikslėlyje! Surask jį!'));
+          elfImg.hidden = false; return;
+        }
+        D.forEach(d => {
+          if (bus.rasti.includes(d.k)) return;
+          const b = el('div', 'sk-ik'); const i = el('img'); i.src = A + d.k + '.jpg'; i.alt = d.v; b.appendChild(i);
+          b.onclick = () => rodytiVieta(d);
+          ikonos[d.k] = b; juosta.appendChild(b);
+        });
+      }
+      const atnSk = () => { skaic.textContent = bus.rasti.length >= D.length ? '🧝 ?' : `${bus.rasti.length}/${D.length}`; };
+      juostaRodyti(); atnSk();
+
+      // ---- mastelis ir tempimas ----
+      let s = 1, tx = 0, ty = 0, baze = 1;
+      function pritaikyti() {
+        const r = vp.getBoundingClientRect();
+        baze = Math.min(r.width / W, r.height / H);
+        wr.style.width = W * baze + 'px'; wr.style.height = H * baze + 'px';
+        riba(); taikyti();
+      }
+      function riba() {
+        const r = vp.getBoundingClientRect(), w = W * baze * s, h = H * baze * s;
+        const cx = (r.width - w) / 2, cy = (r.height - h) / 2;
+        tx = w <= r.width ? cx : Math.min(0, Math.max(r.width - w, tx));
+        ty = h <= r.height ? cy : Math.min(0, Math.max(r.height - h, ty));
+      }
+      const taikyti = () => { wr.style.transform = `translate(${tx}px,${ty}px) scale(${s})`; };
+      img.onload = pritaikyti; window.addEventListener('resize', pritaikyti); setTimeout(pritaikyti, 50);
+
+      const ptr = new Map(); let judejo = false, pradz = null, pinch = null;
+      vp.addEventListener('pointerdown', e => { vp.setPointerCapture(e.pointerId); ptr.set(e.pointerId, { x: e.clientX, y: e.clientY }); judejo = false; pradz = { x: e.clientX, y: e.clientY, tx, ty };
+        if (ptr.size === 2) { const [a, b] = [...ptr.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), s, mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2, tx, ty }; judejo = true; } });
+      vp.addEventListener('pointermove', e => {
+        if (!ptr.has(e.pointerId)) return; ptr.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        const r = vp.getBoundingClientRect();
+        if (ptr.size === 2 && pinch) {
+          const [a, b] = [...ptr.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y);
+          const ns = Math.min(5, Math.max(1, pinch.s * d / pinch.d));
+          const mx = pinch.mx - r.left, my = pinch.my - r.top;
+          tx = mx - (mx - pinch.tx) * ns / pinch.s + ((a.x + b.x) / 2 - pinch.mx); ty = my - (my - pinch.ty) * ns / pinch.s + ((a.y + b.y) / 2 - pinch.my);
+          s = ns; riba(); taikyti(); return;
+        }
+        if (ptr.size === 1 && pradz) {
+          const dx = e.clientX - pradz.x, dy = e.clientY - pradz.y;
+          if (Math.hypot(dx, dy) > 8) judejo = true;
+          if (judejo && s > 1) { tx = pradz.tx + dx; ty = pradz.ty + dy; riba(); taikyti(); }
+        }
+      });
+      const baigti = e => {
+        const buvo = ptr.size; ptr.delete(e.pointerId);
+        if (ptr.size < 2) pinch = null;
+        if (buvo === 1 && !judejo && e.type === 'pointerup') spustelejo(e.clientX, e.clientY);
+        if (ptr.size === 1) { const [a] = [...ptr.values()]; pradz = { x: a.x, y: a.y, tx, ty }; }
+      };
+      vp.addEventListener('pointerup', baigti); vp.addEventListener('pointercancel', baigti);
+      vp.addEventListener('wheel', e => { e.preventDefault(); const r = vp.getBoundingClientRect(); const ns = Math.min(5, Math.max(1, s * (e.deltaY < 0 ? 1.15 : 1 / 1.15)));
+        const mx = e.clientX - r.left, my = e.clientY - r.top; tx = mx - (mx - tx) * ns / s; ty = my - (my - ty) * ns / s; s = ns; riba(); taikyti(); }, { passive: false });
+      // du kartus bakstelėjus – priartinti / atitolinti
+      let paskutinis = 0;
+
+      function spustelejo(cx, cy) {
+        const r = img.getBoundingClientRect();
+        const x = (cx - r.left) / r.width * W, y = (cy - r.top) / r.height * H;
+        const now = Date.now();
+        if (bus.rasti.length >= D.length) {
+          const p = 30;
+          if (x > E.x - p && x < E.x + E.w + p && y > E.y - p && y < E.y + E.h + p) radoElfa();
+          return;
+        }
+        const pad = 22 / (baze * s); // ~22 px pirštui
+        const kand = D.filter(d => !bus.rasti.includes(d.k) && x > d.b[0] - pad && x < d.b[2] + pad && y > d.b[1] - pad && y < d.b[3] + pad);
+        if (!kand.length) {
+          if (now - paskutinis < 320) { // dvigubas bakstelėjimas
+            const rv = vp.getBoundingClientRect(), mx = cx - rv.left, my = cy - rv.top, ns = s > 1.5 ? 1 : 2.5;
+            tx = mx - (mx - tx) * ns / s; ty = my - (my - ty) * ns / s; s = ns; riba(); wr.style.transition = 'transform .25s'; taikyti(); setTimeout(() => wr.style.transition = '', 260);
+          }
+          paskutinis = now; return;
+        }
+        kand.sort((a, b) => (a.b[2] - a.b[0]) * (a.b[3] - a.b[1]) - (b.b[2] - b.b[0]) * (b.b[3] - b.b[1]));
+        rado(kand[0]);
+      }
+      function rado(d) {
+        bus.rasti.push(d.k); saugoti(); dzin(false); if (navigator.vibrate) navigator.vibrate(40);
+        const z = zenklai[d.k]; z.hidden = false; z.classList.remove('naujas'); void z.offsetWidth; z.classList.add('naujas');
+        const ik = ikonos[d.k]; if (ik) { ik.classList.add('dingsta'); setTimeout(() => { atnSk(); if (bus.rasti.length >= D.length) visiRasti(); else ik.remove(); }, 380); }
+        else atnSk();
+      }
+      function visiRasti() {
+        if (window.zvaigzdes) window.zvaigzdes();
+        dzin(true); setTimeout(() => dzin(true), 250);
+        juostaRodyti(); elfImg.classList.add('pasirodo');
+      }
+      function rodytiVieta(d) {
+        const zz = el('div', 'sk-pagalba');
+        const b = d ? d.b : [E.x, E.y, E.x + E.w, E.y + E.h];
+        const cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2, rad = Math.max(b[2] - b[0], b[3] - b[1]) * 0.9 + 40;
+        Object.assign(zz.style, { left: (cx - rad) / W * 100 + '%', top: (cy - rad) / H * 100 + '%', width: 2 * rad / W * 100 + '%', height: 2 * rad / H * 100 + '%' });
+        wr.appendChild(zz); setTimeout(() => zz.remove(), 1800);
+      }
+      pag.onclick = () => {
+        if (bus.rasti.length >= D.length) { rodytiVieta(null); return; }
+        const liko = D.filter(d => !bus.rasti.includes(d.k)); rodytiVieta(liko[Math.floor(Math.random() * liko.length)]);
+      };
+      function radoElfa() {
+        bus.elfas = true; saugoti(); dzin(true);
+        elfImg.classList.add('rastas'); if (window.zvaigzdes) window.zvaigzdes();
+        juosta.innerHTML = ''; juosta.appendChild(el('div', 'sk-elfo-uzr', '🎉 Radai elfą! 🎉'));
+        setTimeout(uzdaryti, 2200);
+      }
+      function uzdaryti() {
+        window.removeEventListener('resize', pritaikyti);
+        ov.remove(); document.documentElement.style.overflow = '';
+        korteleRodyti(); k.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+      uzd.onclick = uzdaryti;
+    }
+  }
 
   // ---------- Bombos stiklainiuose: abu slepia po 3 bombas, paskui spėlioja tame pačiame lauke ----------
   function sprogimoGarsas() {
