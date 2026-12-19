@@ -112,19 +112,22 @@
     if (!bus.eile) { bus.eile = naujaEile(); saugoti(); }
 
     const k = el('div', 'zd-kortele zd-nauja'); vieta.appendChild(k);
+    let kaKaRado = false;
     korteleRodyti();
 
     function korteleRodyti() {
       k.innerHTML = '';
       if (bus.elfas) {
         k.appendChild(el('div', 'zd-dovana', '🎉 Radote elfą!'));
-        k.appendChild(el('p', 'zd-zinute', 'Spauskite ir pažiūrėkite elfo žinutę!'));
+        k.appendChild(el('p', 'zd-zinute', 'Elfo žinutė jums:'));
         const v = el('video', 'zd-uzuomina'); v.playsInline = true; v.controls = true; v.preload = 'auto'; v.hidden = true;
         const myg = el('button', 'mygtukas didelis', '▶ Elfo žinutė');
         const nera = el('p', 'zd-zinute', 'Elfas savo žinutę dar rašo… Užsukite šiek tiek vėliau! ✉️'); nera.hidden = true;
         v.onerror = () => { myg.hidden = true; v.hidden = true; nera.hidden = false; };
         v.src = nust.video + '?v=' + Date.now().toString().slice(0, 7);
         myg.onclick = () => { myg.remove(); v.hidden = false; v.play().catch(() => {}); };
+        if (kaKaRado) { myg.hidden = true; v.hidden = false; v.addEventListener('loadeddata', () => v.play().catch(() => {}), { once: true }); }
+        kaKaRado = false;
         k.append(myg, v, nera);
         const vel = el('button', 'mygtukas antras', 'Žaisti dar kartą 🔁'); vel.style.marginTop = '14px';
         vel.onclick = () => { bus = { rasti: [], elfas: false, eile: naujaEile() }; saugoti(); atidaryti(); };
@@ -282,7 +285,7 @@
         bus.elfas = true; saugoti(); dzin(true);
         elfImg.classList.remove('pasirodo'); elfImg.classList.add('rastas'); if (window.zvaigzdes) window.zvaigzdes();
         juosta.innerHTML = ''; juosta.appendChild(el('div', 'sk-elfo-uzr', '🎉 Radote elfą! 🎉'));
-        setTimeout(uzdaryti, 2600);
+        setTimeout(() => { kaKaRado = true; uzdaryti(); }, 2600);
       }
       function uzdaryti() {
         window.removeEventListener('resize', pritaikyti);
