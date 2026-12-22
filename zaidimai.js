@@ -114,7 +114,7 @@
     if (b.rado) { videoRodyti(); return; }
     const tikslas = Math.floor(N / 2) + Math.floor(Math.random() * 2); // 12 arba 13 – elfas po tiek atverstų kortelių
     let atversta = 0, kas = 0, uzimta = false;
-    const ant = el('div', 'kb-ant kb-z0'); const zin = el('p', 'zd-zinute', 'Kur pasislėpė elfas? Spauskite korteles paeiliui!');
+    const ant = el('div', 'kb-ant kb-z0'); const zin = el('p', 'zd-zinute', 'Suraskite elfą! Spauskite korteles paeiliui!');
     const tink = el('div', 'kt-tinklas');
     const eile = () => { ant.className = 'kb-ant kb-z' + kas; ant.textContent = (Z[kas].kreipinys || Z[kas].vardas) + ', spausk kortelę!'; };
     for (let i = 0; i < N; i++) {
@@ -134,7 +134,7 @@
           setTimeout(() => { kaKaRado = true; videoRodyti(); }, 2600);
         } else {
           zin.textContent = kas2 === 'kiskis' ? 'Čia tik kiškis! 🐰' : 'Čia tik avytė! 🐑';
-          uzimta = true; setTimeout(() => { uzimta = false; kas = 1 - kas; eile(); zin.textContent = 'Kur pasislėpė elfas?'; }, 900);
+          uzimta = true; setTimeout(() => { uzimta = false; kas = 1 - kas; eile(); zin.textContent = 'Suraskite elfą!'; }, 900);
         }
       };
       tink.appendChild(c);

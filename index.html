@@ -424,7 +424,7 @@ async function rodytiDiena(n, siandien) {
     if (dienosNust.zaidimas || dienosNust.paieska) {
       $('zinute').textContent = 'Elfas paruošė žaidimą! 🎁';
       rodyti('grotuvas', true); rodyti('video', false); rodyti('dar-karta', false);
-      if (dienosNust.iskart && dienosNust.zaidimas) { uzduotiesMygtukai(true); zaidimasPradeti(dienosNust.zaidimas, rodomaDiena, $('zaidimas')); rodyti('zaidimas', true); }
+      if (dienosNust.iskart && dienosNust.zaidimas) { uzduotiesMygtukai(true); rodyti('atgal-uzduotis', false); zaidimasPradeti(dienosNust.zaidimas, rodomaDiena, $('zaidimas')); rodyti('zaidimas', true); }
     }
     return;
   }
