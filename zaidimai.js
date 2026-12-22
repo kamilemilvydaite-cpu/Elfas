@@ -86,14 +86,26 @@
 
   // ---------- 25 kortelės: kur elfas? (elfas atsiranda tik atvertus maždaug pusę) ----------
   const PIESINIAI = {
-    elfas: `<svg viewBox="0 0 100 100"><path d="M30 42 Q50 2 78 10 Q66 22 70 42Z" fill="#d32f2f"/><circle cx="79" cy="10" r="6" fill="#fff"/>
-      <path d="M22 56 L8 46 L26 50Z M78 56 L92 46 L74 50Z" fill="#f5c9a0"/><circle cx="50" cy="58" r="24" fill="#f9d3b4"/>
-      <path d="M28 46 Q50 30 72 46" stroke="#7b4a2e" stroke-width="7" fill="none"/>
-      <rect x="27" y="38" width="46" height="9" rx="4.5" fill="#fff"/>
-      <circle cx="41" cy="58" r="4.5" fill="#1e88e5"/><circle cx="59" cy="58" r="4.5" fill="#1e88e5"/><circle cx="42" cy="57" r="1.5" fill="#fff"/><circle cx="60" cy="57" r="1.5" fill="#fff"/>
-      <circle cx="35" cy="67" r="4" fill="#f48fb1" opacity=".6"/><circle cx="65" cy="67" r="4" fill="#f48fb1" opacity=".6"/>
-      <path d="M42 70 Q50 77 58 70" stroke="#c62828" stroke-width="3" fill="none" stroke-linecap="round"/>
-      <path d="M32 82 L40 90 L50 84 L60 90 L68 82 L50 80Z" fill="#fff"/><path d="M30 86 Q50 100 70 86 L72 100 L28 100Z" fill="#d32f2f"/></svg>`,
+    elfas: `<svg viewBox="0 0 100 100">
+  <path d="M27 40 C30 18 50 4 74 6 C80 7 84 12 82 15 C70 14 62 22 66 40 Z" fill="#d32f2f"/>
+  <path d="M60 14 C66 10 76 9 82 15" stroke="#b71c1c" stroke-width="2" fill="none"/>
+  <circle cx="83" cy="15" r="6.5" fill="#fff" stroke="#e0e0e0" stroke-width="1"/>
+  <path d="M24 60 C14 56 10 48 9 44 C16 46 22 50 27 54 Z" fill="#f6c69b" stroke="#e0a878" stroke-width="1"/>
+  <path d="M76 60 C86 56 90 48 91 44 C84 46 78 50 73 54 Z" fill="#f6c69b" stroke="#e0a878" stroke-width="1"/>
+  <ellipse cx="50" cy="60" rx="25" ry="24" fill="#fcdcc2"/>
+  <path d="M27 52 C30 42 40 40 46 44 C50 40 58 40 62 44 C68 41 74 46 73 52 C66 47 60 49 56 47 C50 50 44 48 40 47 C34 49 30 50 27 52 Z" fill="#8d5a3b"/>
+  <rect x="24" y="36" width="52" height="11" rx="5.5" fill="#fff" stroke="#eee" stroke-width="1"/>
+  <ellipse cx="41" cy="60" rx="5" ry="6" fill="#fff"/><ellipse cx="59" cy="60" rx="5" ry="6" fill="#fff"/>
+  <circle cx="41.5" cy="61" r="3.6" fill="#1e88e5"/><circle cx="58.5" cy="61" r="3.6" fill="#1e88e5"/>
+  <circle cx="41.5" cy="61.5" r="1.8" fill="#0d2f5a"/><circle cx="58.5" cy="61.5" r="1.8" fill="#0d2f5a"/>
+  <circle cx="43" cy="59.5" r="1.2" fill="#fff"/><circle cx="60" cy="59.5" r="1.2" fill="#fff"/>
+  <path d="M36 53 Q41 51 46 53 M54 53 Q59 51 64 53" stroke="#6d4c41" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+  <ellipse cx="34" cy="69" rx="5" ry="3.5" fill="#f48fb1" opacity=".55"/><ellipse cx="66" cy="69" rx="5" ry="3.5" fill="#f48fb1" opacity=".55"/>
+  <ellipse cx="50" cy="67" rx="2.2" ry="1.8" fill="#f1a98a"/>
+  <path d="M43 73 Q50 79 57 73 Q50 76 43 73 Z" fill="#e53935" stroke="#c62828" stroke-width="1.2" stroke-linejoin="round"/>
+  <path d="M28 100 C28 90 36 84 50 84 C64 84 72 90 72 100 Z" fill="#d32f2f"/>
+  <path d="M33 84 L39 92 L44 86 L50 93 L56 86 L61 92 L67 84 Q50 80 33 84 Z" fill="#fff" stroke="#eee" stroke-width="1"/>
+</svg>`,
     kiskis: `<svg viewBox="0 0 100 100"><ellipse cx="36" cy="26" rx="9" ry="24" fill="#1e88e5" transform="rotate(-12 36 26)"/><ellipse cx="36" cy="28" rx="4.5" ry="17" fill="#fff" transform="rotate(-12 36 28)"/>
       <ellipse cx="66" cy="26" rx="9" ry="24" fill="#1e88e5" transform="rotate(14 66 26)"/><ellipse cx="66" cy="28" rx="4.5" ry="17" fill="#fff" transform="rotate(14 66 28)"/>
       <circle cx="50" cy="62" r="28" fill="#1e88e5"/><ellipse cx="50" cy="72" rx="18" ry="15" fill="#fff"/>
@@ -123,7 +135,7 @@
         if (uzimta || c.classList.contains('atversta')) return;
         atversta++;
         const elfas = atversta >= tikslas;
-        const kas2 = elfas ? 'elfas' : (Math.random() < 0.5 ? 'kiskis' : 'avyte');
+        const kas2 = elfas ? 'elfas' : (Z[kas].korta || (kas === 0 ? 'avyte' : 'kiskis'));
         c.querySelector('.kt-veidas').innerHTML = PIESINIAI[kas2];
         c.classList.add('atversta');
         if (elfas) {
