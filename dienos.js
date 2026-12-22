@@ -1,6 +1,21 @@
 // Dienų nustatymai. Čia keičiamas mygtuko užrašas ir paieškos žaidimas (užuominos su atsakymais).
 // atsakymai: žodžių pradžios be lietuviškų raidžių – tinka „mėlyna“, „mėlynas“, „melyna“, „Mėlyną“.
 window.DIENOS = {
+  23: {
+    mygtukas: 'Žaidžiam! 🔍',
+    zaidimas: {
+      tipas: 'kurbuvau', aplankas: 'kurbuvau/',
+      zaidejai: [ { vardas: 'Emilija' }, { vardas: 'Majus' } ],
+      raundai: [
+        { f: '1.jpg', c: [0.72, 0.86], l: [6, 4, 2.5, 1.6], v: 'Tėčio lovoje! Saugojau jo sapnus 😴' },
+        { f: '2.jpg', c: [0.07, 0.62], l: [6, 4, 2.5, 1.6], v: 'Ant tualeto! 🚽 Chi chi!' },
+        { f: '3.jpg', c: [0.27, 0.52], l: [6, 4, 2.5, 1.6], v: 'Duše! Bet nesimaudžiau 🚿' },
+        { f: '4.jpg', c: [0.42, 0.40], l: [6, 4, 2.5, 1.6], v: 'Lovoje su mėlynuoju zuikiu! 🐰' },
+        { f: '5.jpg', c: [0.66, 0.37], l: [6, 4, 2.5, 1.6], v: 'Lovoje su avinėliu! 🐑' },
+        { f: '6.jpg', c: [0.88, 0.22], l: [6, 4, 3], v: 'Štai kur aš! Prie paveikslo! 🎨' }
+      ]
+    }
+  },
   20: {
     mygtukas: 'Ieškom! 🔎',
     iskart: true,

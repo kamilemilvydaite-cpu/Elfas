@@ -11,6 +11,7 @@
     vieta.innerHTML = '';
     if (nust.tipas === 'bombos') { bombos(nust, raktas, vieta); return; }
     if (nust.tipas === 'surask') { surask(nust, raktas, vieta); return; }
+    if (nust.tipas === 'kurbuvau') { kurBuvau(nust, raktas, vieta); return; }
     const zaid = nust.zaidejai;
 
     // jau laimėtų žaidėjų dovanų užrašai
@@ -81,6 +82,49 @@
       kortele.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
   };
+
+  // ---------- Kur elfas buvo? Priartintas kadras pamažu tolsta ----------
+  function kurBuvau(nust, raktas, vieta) {
+    const R = nust.raundai, Z = nust.zaidejai;
+    let b = { i: 0, atv: false };
+    try { b = Object.assign(b, JSON.parse(localStorage.getItem(raktas + '-kb') || '{}')); } catch (e) {}
+    const saug = () => { try { localStorage.setItem(raktas + '-kb', JSON.stringify(b)); } catch (e) {} };
+    const k = el('div', 'zd-kortele zd-nauja'); vieta.appendChild(k);
+    rodyti();
+    function rodyti() {
+      k.innerHTML = '';
+      if (b.i >= R.length) { pabaiga(); return; }
+      const r = R[b.i], pask = b.i === R.length - 1, z = b.i % 2;
+      let lyg = 0;
+      const ant = el('div', 'kb-ant kb-z' + z, pask ? '🕵️ Paskutinė vieta!' : `${b.i + 1}/${R.length - 1} · ${(Z[z].vardas)} spėja!`);
+      const zin = el('p', 'zd-zinute', pask ? 'Čia aš esu dabar! Surask mane!' : 'Kur aš buvau naktį? Atspėk!');
+      const rem = el('div', 'kb-remas'); const img = el('img', 'kb-img'); img.src = nust.aplankas + r.f; img.alt = ''; img.draggable = false;
+      img.style.transformOrigin = `${r.c[0] * 100}% ${r.c[1] * 100}%`;
+      const mast = () => { img.style.transform = `scale(${b.atv ? 1 : r.l[lyg]})`; };
+      mast(); rem.appendChild(img);
+      const daug = el('button', 'mygtukas antras', '🔍 Parodyk daugiau');
+      const ats = el('button', 'mygtukas didelis', pask ? '🎉 Radome!' : '✅ Atspėjome!');
+      const myg = el('div', 'kb-myg'); myg.append(daug, ats);
+      daug.onclick = () => { if (lyg < r.l.length - 1) { lyg++; mast(); } daug.disabled = lyg >= r.l.length - 1; };
+      ats.onclick = () => {
+        b.atv = true; saug(); mast(); dzin(true); if (pask && window.zvaigzdes) window.zvaigzdes();
+        myg.innerHTML = ''; zin.textContent = r.v;
+        const tol = el('button', 'mygtukas didelis', pask ? 'Baigti 🎄' : 'Toliau ➜');
+        tol.onclick = () => { b.i++; b.atv = false; saug(); rodyti(); k.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+        setTimeout(() => myg.appendChild(tol), 700);
+      };
+      k.append(ant, zin, rem, myg);
+      if (b.atv) { zin.textContent = r.v; ats.onclick(); dzinTyliai = true; }
+    }
+    let dzinTyliai = false;
+    function pabaiga() {
+      k.appendChild(el('div', 'zd-dovana', '🎉 Radote elfą!'));
+      k.appendChild(el('p', 'zd-zinute', 'Visos elfo naktinės kelionės atspėtos! 🌙'));
+      const vel = el('button', 'mygtukas antras', 'Žaisti dar kartą 🔁'); vel.style.marginTop = '10px';
+      vel.onclick = () => { b = { i: 0, atv: false }; saug(); rodyti(); };
+      k.appendChild(vel);
+    }
+  }
 
   // ---------- Surask daiktus paveikslėlyje, paskui – pasislėpusį elfą ----------
   function dzin(auksciau) {
