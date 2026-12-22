@@ -89,34 +89,55 @@
     let b = { i: 0, atv: false };
     try { b = Object.assign(b, JSON.parse(localStorage.getItem(raktas + '-kb') || '{}')); } catch (e) {}
     const saug = () => { try { localStorage.setItem(raktas + '-kb', JSON.stringify(b)); } catch (e) {} };
+    const norm = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]/g, ' ');
     const k = el('div', 'zd-kortele zd-nauja'); vieta.appendChild(k);
     rodyti();
     function rodyti() {
       k.innerHTML = '';
       if (b.i >= R.length) { pabaiga(); return; }
       const r = R[b.i], pask = b.i === R.length - 1, z = b.i % 2;
-      let lyg = 0;
+      let lyg = 0, klaidos = 0;
       const ant = el('div', 'kb-ant kb-z' + z, pask ? '🕵️ Paskutinė vieta!' : `${b.i + 1}/${R.length - 1} · ${(Z[z].vardas)} spėja!`);
       const zin = el('p', 'zd-zinute', pask ? 'Čia aš esu dabar! Surask mane!' : 'Kur aš buvau naktį? Atspėk!');
-      const rem = el('div', 'kb-remas'); const img = el('img', 'kb-img'); img.src = nust.aplankas + r.f; img.alt = ''; img.draggable = false;
-      img.style.transformOrigin = `${r.c[0] * 100}% ${r.c[1] * 100}%`;
-      const mast = () => { img.style.transform = `scale(${b.atv ? 1 : r.l[lyg]})`; };
-      mast(); rem.appendChild(img);
+      const rem = el('div', 'kb-remas'); const sc = el('div', 'kb-sc');
+      const img = el('img', 'kb-img'); img.src = nust.aplankas + r.f; img.alt = ''; img.draggable = false; sc.appendChild(img);
+      let dang = null;
+      if (r.slepti) { dang = el('div', 'kb-klaust', '❓'); const [x1, y1, x2, y2] = r.slepti;
+        Object.assign(dang.style, { left: x1 * 100 + '%', top: y1 * 100 + '%', width: (x2 - x1) * 100 + '%', height: (y2 - y1) * 100 + '%' }); sc.appendChild(dang); }
+      sc.style.transformOrigin = `${r.c[0] * 100}% ${r.c[1] * 100}%`;
+      const mast = () => { sc.style.transform = `scale(${b.atv ? 1 : r.l[lyg]})`; if (dang) dang.classList.toggle('dingo', b.atv); };
+      mast(); rem.appendChild(sc);
       const daug = el('button', 'mygtukas antras', '🔍 Parodyk daugiau');
-      const ats = el('button', 'mygtukas didelis', pask ? '🎉 Radome!' : '✅ Atspėjome!');
-      const myg = el('div', 'kb-myg'); myg.append(daug, ats);
       daug.onclick = () => { if (lyg < r.l.length - 1) { lyg++; mast(); } daug.disabled = lyg >= r.l.length - 1; };
-      ats.onclick = () => {
-        b.atv = true; saug(); mast(); dzin(true); if (pask && window.zvaigzdes) window.zvaigzdes();
+      const myg = el('div', 'kb-myg');
+      function atverti() {
+        b.atv = true; saug(); mast(); dzin(true); if (window.zvaigzdes) window.zvaigzdes();
         myg.innerHTML = ''; zin.textContent = r.v;
         const tol = el('button', 'mygtukas didelis', pask ? 'Baigti 🎄' : 'Toliau ➜');
         tol.onclick = () => { b.i++; b.atv = false; saug(); rodyti(); k.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
         setTimeout(() => myg.appendChild(tol), 700);
-      };
+      }
+      if (pask) {
+        const rad = el('button', 'mygtukas didelis', '🎉 Radome!'); rad.onclick = atverti;
+        myg.append(daug, rad);
+      } else {
+        const forma = el('form', 'kb-forma');
+        const ivest = el('input', 'kb-ivest'); ivest.type = 'text'; ivest.placeholder = 'Įrašyk atsakymą…'; ivest.autocomplete = 'off';
+        const tikr = el('button', 'mygtukas didelis', '✔️'); tikr.type = 'submit';
+        forma.append(ivest, tikr);
+        const pas = el('button', 'kb-pasiduodu', 'Pasiduodu 🙈'); pas.type = 'button'; pas.hidden = true; pas.onclick = atverti;
+        forma.onsubmit = e => {
+          e.preventDefault(); const t = norm(ivest.value); if (!t.trim()) return;
+          if (r.ats.some(a => t.includes(norm(a)))) { ivest.blur(); atverti(); return; }
+          klaidos++; forma.classList.remove('zd-drebeti'); void forma.offsetWidth; forma.classList.add('zd-drebeti');
+          zin.textContent = 'Ne, ne ten! Bandyk dar 🙂'; if (navigator.vibrate) navigator.vibrate(150);
+          if (klaidos >= 2) pas.hidden = false;
+        };
+        myg.append(daug, forma, pas);
+      }
       k.append(ant, zin, rem, myg);
-      if (b.atv) { zin.textContent = r.v; ats.onclick(); dzinTyliai = true; }
+      if (b.atv) atverti();
     }
-    let dzinTyliai = false;
     function pabaiga() {
       k.appendChild(el('div', 'zd-dovana', '🎉 Radote elfą!'));
       k.appendChild(el('p', 'zd-zinute', 'Visos elfo naktinės kelionės atspėtos! 🌙'));
