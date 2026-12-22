@@ -121,19 +121,8 @@
         const rad = el('button', 'mygtukas didelis', '🎉 Radome!'); rad.onclick = atverti;
         myg.append(daug, rad);
       } else {
-        const forma = el('form', 'kb-forma');
-        const ivest = el('input', 'kb-ivest'); ivest.type = 'text'; ivest.placeholder = 'Įrašyk atsakymą…'; ivest.autocomplete = 'off';
-        const tikr = el('button', 'mygtukas didelis', '✔️'); tikr.type = 'submit';
-        forma.append(ivest, tikr);
-        const pas = el('button', 'kb-pasiduodu', 'Pasiduodu 🙈'); pas.type = 'button'; pas.hidden = true; pas.onclick = atverti;
-        forma.onsubmit = e => {
-          e.preventDefault(); const t = norm(ivest.value); if (!t.trim()) return;
-          if (r.ats.some(a => t.includes(norm(a)))) { ivest.blur(); atverti(); return; }
-          klaidos++; forma.classList.remove('zd-drebeti'); void forma.offsetWidth; forma.classList.add('zd-drebeti');
-          zin.textContent = 'Ne, ne ten! Bandyk dar 🙂'; if (navigator.vibrate) navigator.vibrate(150);
-          if (klaidos >= 2) pas.hidden = false;
-        };
-        myg.append(daug, forma, pas);
+        const ats = el('button', 'mygtukas didelis', '✅ Atspėjome!'); ats.onclick = atverti;
+        myg.append(daug, ats);
       }
       k.append(ant, zin, rem, myg);
       if (b.atv) atverti();
