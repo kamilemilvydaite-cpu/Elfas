@@ -2,18 +2,10 @@
 // atsakymai: žodžių pradžios be lietuviškų raidžių – tinka „mėlyna“, „mėlynas“, „melyna“, „Mėlyną“.
 window.DIENOS = {
   23: {
-    mygtukas: 'Žaidžiam! 🔍',
+    iskart: true,
     zaidimas: {
-      tipas: 'kurbuvau', aplankas: 'kurbuvau/',
-      zaidejai: [ { vardas: 'Emilija' }, { vardas: 'Majus' } ],
-      raundai: [
-        { f: '1.jpg', c: [0.72, 0.86], l: [6, 4, 2.5, 1.6], ats: ['lauk', 'tet', 'miegam'], v: 'Lauko kambaryje! Saugojau tėčio sapnus 😴' },
-        { f: '2.jpg', c: [0.07, 0.62], l: [6, 4, 2.5, 1.6], ats: ['tualet', 'wc', 'unitaz', 'vonia', 'vonio'], v: 'Tualete! 🚽 Chi chi!' },
-        { f: '3.jpg', c: [0.27, 0.52], l: [6, 4, 2.5, 1.6], ats: ['pirt', 'saun'], v: 'Pirtyje! Bet nesipėriau 🧖' },
-        { f: '4.jpg', c: [0.42, 0.40], l: [6, 4, 2.5, 1.6], ats: ['maj'], v: 'Ant Majaus pagalvės su zuikiu! 🐰' },
-        { f: '5.jpg', c: [0.66, 0.37], l: [6, 4, 2.5, 1.6], ats: ['emil'], v: 'Ant Emilijos pagalvės su avinėliu! 🐑' },
-        { f: '6.jpg', c: [0.95, 0.4], l: [1.8, 1.4, 1.15, 1], slepti: [0.3, 0.12, 0.73, 1.0], v: 'Štai kur aš! Prie paveikslo! 🎨' }
-      ]
+      tipas: 'kortos', iskart: true, kiek: 25, video: 'diena-23-pabaiga.mp4',
+      zaidejai: [ { vardas: 'Emilija' }, { vardas: 'Majus', kreipinys: 'Majau' } ]
     }
   },
   20: {

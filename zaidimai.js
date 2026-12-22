@@ -12,6 +12,7 @@
     if (nust.tipas === 'bombos') { bombos(nust, raktas, vieta); return; }
     if (nust.tipas === 'surask') { surask(nust, raktas, vieta); return; }
     if (nust.tipas === 'kurbuvau') { kurBuvau(nust, raktas, vieta); return; }
+    if (nust.tipas === 'kortos') { kortos(nust, raktas, vieta); return; }
     const zaid = nust.zaidejai;
 
     // jau laimėtų žaidėjų dovanų užrašai
@@ -82,6 +83,78 @@
       kortele.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
   };
+
+  // ---------- 25 kortelės: kur elfas? (elfas atsiranda tik atvertus maždaug pusę) ----------
+  const PIESINIAI = {
+    elfas: `<svg viewBox="0 0 100 100"><path d="M30 42 Q50 2 78 10 Q66 22 70 42Z" fill="#d32f2f"/><circle cx="79" cy="10" r="6" fill="#fff"/>
+      <path d="M22 56 L8 46 L26 50Z M78 56 L92 46 L74 50Z" fill="#f5c9a0"/><circle cx="50" cy="58" r="24" fill="#f9d3b4"/>
+      <path d="M28 46 Q50 30 72 46" stroke="#7b4a2e" stroke-width="7" fill="none"/>
+      <rect x="27" y="38" width="46" height="9" rx="4.5" fill="#fff"/>
+      <circle cx="41" cy="58" r="4.5" fill="#1e88e5"/><circle cx="59" cy="58" r="4.5" fill="#1e88e5"/><circle cx="42" cy="57" r="1.5" fill="#fff"/><circle cx="60" cy="57" r="1.5" fill="#fff"/>
+      <circle cx="35" cy="67" r="4" fill="#f48fb1" opacity=".6"/><circle cx="65" cy="67" r="4" fill="#f48fb1" opacity=".6"/>
+      <path d="M42 70 Q50 77 58 70" stroke="#c62828" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <path d="M32 82 L40 90 L50 84 L60 90 L68 82 L50 80Z" fill="#fff"/><path d="M30 86 Q50 100 70 86 L72 100 L28 100Z" fill="#d32f2f"/></svg>`,
+    kiskis: `<svg viewBox="0 0 100 100"><ellipse cx="36" cy="26" rx="9" ry="24" fill="#1e88e5" transform="rotate(-12 36 26)"/><ellipse cx="36" cy="28" rx="4.5" ry="17" fill="#fff" transform="rotate(-12 36 28)"/>
+      <ellipse cx="66" cy="26" rx="9" ry="24" fill="#1e88e5" transform="rotate(14 66 26)"/><ellipse cx="66" cy="28" rx="4.5" ry="17" fill="#fff" transform="rotate(14 66 28)"/>
+      <circle cx="50" cy="62" r="28" fill="#1e88e5"/><ellipse cx="50" cy="72" rx="18" ry="15" fill="#fff"/>
+      <circle cx="40" cy="57" r="6" fill="#43a047"/><circle cx="60" cy="57" r="6" fill="#43a047"/><circle cx="40" cy="57" r="3" fill="#111"/><circle cx="60" cy="57" r="3" fill="#111"/><circle cx="41.5" cy="55.5" r="1.3" fill="#fff"/><circle cx="61.5" cy="55.5" r="1.3" fill="#fff"/>
+      <path d="M46 66 Q50 63 54 66 Q50 71 46 66Z" fill="#d81b60"/><path d="M50 69 V73 M42 74 Q50 82 58 74" stroke="#111" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`,
+    avyte: `<svg viewBox="0 0 100 100"><g fill="#fffaf0" stroke="#e8dcc4" stroke-width="2"><circle cx="30" cy="40" r="13"/><circle cx="50" cy="32" r="14"/><circle cx="70" cy="40" r="13"/><circle cx="24" cy="60" r="12"/><circle cx="76" cy="60" r="12"/><circle cx="34" cy="78" r="12"/><circle cx="66" cy="78" r="12"/><circle cx="50" cy="82" r="12"/></g>
+      <ellipse cx="22" cy="54" rx="10" ry="5" fill="#e9d8bd" transform="rotate(-25 22 54)"/><ellipse cx="78" cy="54" rx="10" ry="5" fill="#e9d8bd" transform="rotate(25 78 54)"/>
+      <ellipse cx="50" cy="60" rx="20" ry="22" fill="#ecd9bb"/><circle cx="42" cy="54" r="3" fill="#3e2723"/><circle cx="58" cy="54" r="3" fill="#3e2723"/>
+      <path d="M46 64 Q50 61 54 64" stroke="#5d4037" stroke-width="2" fill="none"/><path d="M40 70 Q50 78 60 70" stroke="#5d4037" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>`
+  };
+  function kortos(nust, raktas, vieta) {
+    const N = nust.kiek || 25, Z = nust.zaidejai;
+    let b = { rado: false };
+    try { b = Object.assign(b, JSON.parse(localStorage.getItem(raktas + '-kortos') || '{}')); } catch (e) {}
+    const saug = () => { try { localStorage.setItem(raktas + '-kortos', JSON.stringify(b)); } catch (e) {} };
+    const k = el('div', 'zd-kortele zd-nauja'); vieta.appendChild(k);
+    let kaKaRado = false;
+    if (b.rado) { videoRodyti(); return; }
+    const tikslas = Math.floor(N / 2) + Math.floor(Math.random() * 2); // 12 arba 13 – elfas po tiek atverstų kortelių
+    let atversta = 0, kas = 0, uzimta = false;
+    const ant = el('div', 'kb-ant kb-z0'); const zin = el('p', 'zd-zinute', 'Kur pasislėpė elfas? Spauskite korteles paeiliui!');
+    const tink = el('div', 'kt-tinklas');
+    const eile = () => { ant.className = 'kb-ant kb-z' + kas; ant.textContent = (Z[kas].kreipinys || Z[kas].vardas) + ', spausk kortelę!'; };
+    for (let i = 0; i < N; i++) {
+      const c = el('button', 'kt-korta'); c.innerHTML = '<div class="kt-vid"><div class="kt-nugara">?</div><div class="kt-veidas"></div></div>';
+      c.onclick = () => {
+        if (uzimta || c.classList.contains('atversta')) return;
+        atversta++;
+        const elfas = atversta >= tikslas;
+        const kas2 = elfas ? 'elfas' : (Math.random() < 0.5 ? 'kiskis' : 'avyte');
+        c.querySelector('.kt-veidas').innerHTML = PIESINIAI[kas2];
+        c.classList.add('atversta');
+        if (elfas) {
+          uzimta = true; c.classList.add('elfas');
+          ant.textContent = '🎉 ' + Z[kas].vardas + ' rado elfą!'; zin.textContent = 'Štai jis! 🧝';
+          dzin(true); setTimeout(() => dzin(true), 250); if (window.zvaigzdes) window.zvaigzdes(); if (navigator.vibrate) navigator.vibrate(200);
+          b.rado = true; saug();
+          setTimeout(() => { kaKaRado = true; videoRodyti(); }, 2600);
+        } else {
+          zin.textContent = kas2 === 'kiskis' ? 'Čia tik kiškis! 🐰' : 'Čia tik avytė! 🐑';
+          uzimta = true; setTimeout(() => { uzimta = false; kas = 1 - kas; eile(); zin.textContent = 'Kur pasislėpė elfas?'; }, 900);
+        }
+      };
+      tink.appendChild(c);
+    }
+    eile(); k.append(ant, zin, tink);
+    function videoRodyti() {
+      k.innerHTML = '';
+      k.appendChild(el('div', 'zd-dovana', '🎉 Radote elfą!'));
+      const v = el('video', 'zd-uzuomina'); v.playsInline = true; v.controls = true; v.preload = 'auto';
+      const nera = el('p', 'zd-zinute', 'Elfo žinutė netrukus… ✉️'); nera.hidden = true;
+      v.onerror = () => { v.hidden = true; nera.hidden = false; };
+      v.src = nust.video + '?v=' + Date.now().toString().slice(0, 7);
+      if (kaKaRado) v.addEventListener('loadeddata', () => v.play().catch(() => {}), { once: true });
+      k.append(v, nera);
+      const vel = el('button', 'mygtukas antras', 'Žaisti dar kartą 🔁'); vel.style.marginTop = '14px';
+      vel.onclick = () => { b = { rado: false }; saug(); vieta.innerHTML = ''; kortos(nust, raktas, vieta); };
+      k.appendChild(vel);
+      k.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
 
   // ---------- Kur elfas buvo? Priartintas kadras pamažu tolsta ----------
   function kurBuvau(nust, raktas, vieta) {
