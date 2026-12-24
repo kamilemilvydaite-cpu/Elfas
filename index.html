@@ -463,7 +463,16 @@ function burbuliukas(n) {
 
 async function pradzia() {
   const d = adventoDiena();
-  if (d === 0 || d > 24) {
+  if (d === 25) {                            // Kalėdų rytas: be voko, iškart video
+    $('liko-tekstas').textContent = '';
+    $('skaicius').textContent = '🎄';
+    $('dienos').textContent = 'Su Kalėdomis!';
+    burbuliukas(0);
+    await rodytiDiena(25, false);
+    await archyvas(25, 25);
+    return;
+  }
+  if (d === 0 || d > 25) {
     const pries = new Date().getMonth() !== 11;
     $('liko-tekstas').textContent = pries ? 'Elfo laiškai prasidės' : '';
     $('skaicius').textContent = pries ? '1' : '🎄';
